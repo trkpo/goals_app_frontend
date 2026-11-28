@@ -23,6 +23,7 @@ export const createApiClient = (options: ApiClientOptions) => {
   const client = createClient<paths>({
     baseUrl: options.baseUrl,
     credentials: 'include',
+    fetch: (request) => fetch(request),
   });
 
   const pending = new WeakMap<Request, PendingRequest>();

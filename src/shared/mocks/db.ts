@@ -1,0 +1,64 @@
+import type { components } from '@/shared/api/schema';
+
+export type MockUser = components['schemas']['CurrentUser'];
+
+const MOCK_USER: MockUser = {
+  user_id: '550e8400-e29b-41d4-a716-446655440000',
+  email: 'user@example.com',
+  email_confirmed: true,
+  created_at: '2026-10-19T18:00:00Z',
+};
+
+const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
+const MOCK_ACCESS_TOKEN = 'mock-access-token';
+
+let refreshToken: string | null = null;
+let accessToken: string | null = null;
+let accessExpired = false;
+let refreshExpired = false;
+
+export const getMockUser = () => MOCK_USER;
+
+export const getMockAccessToken = () => accessToken;
+
+export const isMockSessionActive = () => Boolean(refreshToken) && !refreshExpired;
+
+export const hasValidMockAccessToken = (authorization: string | null) =>
+  Boolean(accessToken) && !accessExpired && authorization === `Bearer ${accessToken}`;
+
+export const issueMockAccessToken = () => {
+  accessExpired = false;
+  accessToken = MOCK_ACCESS_TOKEN;
+  return accessToken;
+};
+
+export const rotateMockSession = () => {
+  if (!isMockSessionActive()) {
+    return null;
+  }
+
+  refreshToken = `${MOCK_REFRESH_TOKEN}-${Date.now()}`;
+  return issueMockAccessToken();
+};
+
+export const expireMockAccessToken = () => {
+  accessExpired = true;
+};
+
+export const expireMockRefreshToken = () => {
+  refreshExpired = true;
+};
+
+export const clearMockSession = () => {
+  refreshToken = null;
+  accessToken = null;
+  accessExpired = false;
+  refreshExpired = false;
+};
+
+export const resetMockDb = () => {
+  refreshToken = MOCK_REFRESH_TOKEN;
+  accessToken = MOCK_ACCESS_TOKEN;
+  accessExpired = false;
+  refreshExpired = false;
+};

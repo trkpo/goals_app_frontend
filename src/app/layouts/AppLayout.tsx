@@ -1,7 +1,9 @@
 import { Newspaper, Target, User } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/features/auth/model/useAuth';
+import { IS_MOCK_ENABLED } from '@/shared/config/env';
 import { classNames } from '@/shared/lib/classNames';
+import { MockControls } from '@/shared/mocks/MockControls';
 import styles from './AppLayout.module.css';
 
 const tabs = [
@@ -48,6 +50,7 @@ export const AppLayout = () => {
           <Outlet />
         </div>
       </main>
+      {IS_MOCK_ENABLED ? <MockControls /> : null}
     </div>
   );
 };
