@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.idea
+package-lock.json
+api/openapi.yaml
+public/mockServiceWorker.js
+src/shared/api/schema.d.ts
