@@ -12,8 +12,8 @@ const MOCK_USER: MockUser = {
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
 
-let refreshToken: string | null = null;
-let accessToken: string | null = null;
+let refreshToken: string | null = MOCK_REFRESH_TOKEN;
+let accessToken: string | null = MOCK_ACCESS_TOKEN;
 let accessExpired = false;
 let refreshExpired = false;
 
