@@ -20,7 +20,7 @@ const MockControls = import.meta.env.DEV
   : null;
 
 export const AppLayout = () => {
-  const { user } = useAuth();
+  const { status, user } = useAuth();
 
   return (
     <div className={styles.root}>
@@ -42,13 +42,14 @@ export const AppLayout = () => {
             ))}
           </nav>
           <div className={styles.actions}>
-            {user ? (
+            {status === 'authenticated' && user ? (
               <span className={styles.email}>{user.email}</span>
-            ) : (
+            ) : null}
+            {status === 'anonymous' ? (
               <Link className={styles.login} to="/login">
                 Войти
               </Link>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
