@@ -12,11 +12,15 @@ interface PendingRequest {
   token: string | null;
 }
 
-const REFRESH_PATH = '/api/v1/identity/auth/refresh';
+const NO_REFRESH_PREFIXES = [
+  '/api/v1/identity/auth/',
+  '/api/v1/identity/password/',
+  '/api/v1/identity/email/',
+];
 
-const isRefreshRequest = (url: string) => {
+const shouldRefreshOnUnauthorized = (url: string) => {
   const pathname = new URL(url, 'http://localhost').pathname;
-  return pathname === REFRESH_PATH;
+  return !NO_REFRESH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 };
 
 export const createApiClient = (options: ApiClientOptions) => {
@@ -49,7 +53,7 @@ export const createApiClient = (options: ApiClientOptions) => {
         request.headers.set('Authorization', `Bearer ${token}`);
       }
 
-      if (options.onUnauthorized && !isRefreshRequest(request.url)) {
+      if (options.onUnauthorized && shouldRefreshOnUnauthorized(request.url)) {
         pending.set(request, { copy: request.clone(), token });
       }
 
