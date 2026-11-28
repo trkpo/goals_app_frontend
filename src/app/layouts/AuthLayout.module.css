@@ -1,0 +1,27 @@
+.main {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.card {
+  width: min(100%, 420px);
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgb(36 59 83 / 8%);
+}
+
+.logo {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: var(--primary-dark);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.logo span {
+  color: var(--accent);
+}

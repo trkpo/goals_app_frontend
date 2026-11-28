@@ -1,0 +1,8 @@
+.page {
+  max-width: 760px;
+}
+
+.description {
+  margin: 0;
+  color: var(--muted);
+}

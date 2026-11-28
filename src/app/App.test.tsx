@@ -1,11 +1,16 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { App } from './App';
+import { createMemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { AppProviders } from './providers';
+import { appRoutes } from './router';
 
 describe('App', () => {
-  it('renders the application title', () => {
-    render(<App />);
+  it('opens the login placeholder for an anonymous user', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+    const router = createMemoryRouter(appRoutes, { initialEntries: ['/login'] });
 
-    expect(screen.getByRole('heading', { name: 'Цели и рефлексия' })).toBeInTheDocument();
+    render(<AppProviders router={router} />);
+
+    expect(await screen.findByRole('heading', { name: 'Вход' })).toBeInTheDocument();
   });
 });
