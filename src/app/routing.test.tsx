@@ -23,6 +23,17 @@ describe('routing', () => {
     expect(await screen.findByRole('heading', { name: 'Мои цели' })).toBeInTheDocument();
   });
 
+  it('shows a retry screen when the session cannot be restored', async () => {
+    setMockScenario('server-error');
+    const router = createMemoryRouter(appRoutes, { initialEntries: ['/goals'] });
+
+    render(<AppProviders router={router} />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Не удалось восстановить сеанс' }),
+    ).toBeInTheDocument();
+  });
+
   it('redirects an authenticated user from login to goals', async () => {
     const router = createMemoryRouter(appRoutes, { initialEntries: ['/login'] });
 
