@@ -29,6 +29,13 @@ describe('sessionStore', () => {
     expect(sessionStore.getState().status).toBe('anonymous');
   });
 
+  it('marks the session as unavailable without expiring it', () => {
+    sessionStore.setUnavailable();
+
+    expect(sessionStore.getState().status).toBe('unavailable');
+    expect(sessionStore.getState().sessionExpired).toBe(false);
+  });
+
   it('notifies subscribers about state changes', () => {
     const listener = vi.fn();
     const unsubscribe = sessionStore.subscribe(listener);

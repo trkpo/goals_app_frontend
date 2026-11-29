@@ -1,4 +1,4 @@
-import { refreshSession } from '../api/refreshSession';
+import { bootstrapSession } from '../api/bootstrapSession';
 import { useCurrentUser } from '../api/useCurrentUser';
 import { useSession } from './useSession';
 
@@ -12,7 +12,7 @@ export const useAuth = () => {
     sessionExpired: session.sessionExpired,
     isAuthenticated: session.status === 'authenticated',
     isLoading: session.status === 'loading' || currentUser.isLoading,
-    refresh: refreshSession,
+    retry: bootstrapSession,
     currentUser,
   };
 };

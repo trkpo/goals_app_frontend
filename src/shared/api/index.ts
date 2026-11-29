@@ -6,13 +6,8 @@ import { createApiClient } from './createClient';
 export const api = createApiClient({
   baseUrl: API_BASE_URL,
   getAccessToken: () => sessionStore.getState().accessToken,
-  onUnauthorized: async () => {
-    const refreshed = await refreshSession();
-
-    if (!refreshed) {
-      sessionStore.expireSession();
-    }
-
-    return refreshed;
+  onUnauthorized: refreshSession,
+  onSessionExpired: () => {
+    sessionStore.expireSession();
   },
 });

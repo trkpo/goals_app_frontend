@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
-import { refreshSession } from '../api/refreshSession';
-import { sessionStore } from './sessionStore';
+import { bootstrapSession } from '../api/bootstrapSession';
 import { useSession } from './useSession';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -9,21 +8,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    let cancelled = false;
-
-    const bootstrap = async () => {
-      const refreshed = await refreshSession();
-
-      if (!cancelled && !refreshed) {
-        sessionStore.setAnonymous();
-      }
-    };
-
-    void bootstrap();
-
-    return () => {
-      cancelled = true;
-    };
+    void bootstrapSession();
   }, []);
 
   useEffect(() => {

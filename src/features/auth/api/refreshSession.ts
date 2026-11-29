@@ -1,11 +1,21 @@
 import { API_BASE_URL } from '@/shared/config/env';
+import { ApiFailure, toApiFailure, type ApiErrorPayload } from '@/shared/api/errors';
+import type { RefreshOutcome } from '@/shared/api/refreshOutcome';
 import { sessionStore } from '../model/sessionStore';
 
 const REFRESH_URL = `${API_BASE_URL}/api/v1/identity/auth/refresh`;
 
-let refreshPromise: Promise<boolean> | null = null;
+let refreshPromise: Promise<RefreshOutcome> | null = null;
 
-const requestRefresh = async () => {
+const readErrorPayload = async (response: Response) => {
+  try {
+    return (await response.json()) as ApiErrorPayload;
+  } catch {
+    return undefined;
+  }
+};
+
+const requestRefresh = async (): Promise<RefreshOutcome> => {
   try {
     const response = await fetch(REFRESH_URL, {
       method: 'POST',
@@ -15,20 +25,29 @@ const requestRefresh = async () => {
       },
     });
 
+    if (response.status === 401) {
+      return { status: 'invalid' };
+    }
+
     if (!response.ok) {
-      return false;
+      const payload = await readErrorPayload(response);
+      const failure = payload
+        ? ApiFailure.fromPayload(payload, response)
+        : ApiFailure.fromResponse(response);
+
+      return { status: 'error', failure };
     }
 
     const payload = (await response.json()) as { access_token?: string };
 
     if (!payload.access_token) {
-      return false;
+      return { status: 'error', failure: ApiFailure.unexpected() };
     }
 
     sessionStore.setSession(payload.access_token);
-    return true;
-  } catch {
-    return false;
+    return { status: 'refreshed' };
+  } catch (error) {
+    return { status: 'error', failure: toApiFailure(error) };
   }
 };
 

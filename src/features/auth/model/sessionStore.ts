@@ -1,4 +1,4 @@
-export type SessionStatus = 'loading' | 'authenticated' | 'anonymous';
+export type SessionStatus = 'loading' | 'authenticated' | 'anonymous' | 'unavailable';
 
 export interface SessionState {
   accessToken: string | null;
@@ -40,6 +40,9 @@ export const sessionStore = {
   },
   setAnonymous: () => {
     update({ accessToken: null, status: 'anonymous', sessionExpired: false });
+  },
+  setUnavailable: () => {
+    update({ accessToken: null, status: 'unavailable', sessionExpired: false });
   },
   expireSession: () => {
     update({ accessToken: null, status: 'anonymous', sessionExpired: true });

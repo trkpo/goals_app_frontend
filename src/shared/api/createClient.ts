@@ -1,10 +1,13 @@
 import createClient, { type Middleware } from 'openapi-fetch';
+import { ApiFailure } from './errors';
+import type { RefreshOutcome } from './refreshOutcome';
 import type { paths } from './schema';
 
 export interface ApiClientOptions {
   baseUrl: string;
   getAccessToken?: () => string | null;
-  onUnauthorized?: () => Promise<boolean>;
+  onUnauthorized?: () => Promise<RefreshOutcome>;
+  onSessionExpired?: () => void;
 }
 
 interface PendingRequest {
@@ -23,6 +26,29 @@ const shouldRefreshOnUnauthorized = (url: string) => {
   return !NO_REFRESH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 };
 
+const createRefreshErrorResponse = (failure: ApiFailure) => {
+  const status = failure.status >= 400 ? failure.status : 503;
+  const code =
+    failure.code === 'NETWORK_ERROR' || failure.code === 'UNEXPECTED_ERROR'
+      ? 'INTERNAL_ERROR'
+      : failure.code;
+
+  return new Response(
+    JSON.stringify({
+      code,
+      message: failure.message,
+      field: failure.field ?? null,
+      request_id: failure.requestId ?? 'refresh-error',
+    }),
+    {
+      status,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    },
+  );
+};
+
 export const createApiClient = (options: ApiClientOptions) => {
   const client = createClient<paths>({
     baseUrl: options.baseUrl,
@@ -31,11 +57,14 @@ export const createApiClient = (options: ApiClientOptions) => {
   });
 
   const pending = new WeakMap<Request, PendingRequest>();
-  let refreshing: Promise<boolean> | null = null;
+  let refreshing: Promise<RefreshOutcome> | null = null;
 
   const refresh = () => {
     if (!options.onUnauthorized) {
-      return Promise.resolve(false);
+      return Promise.resolve<RefreshOutcome>({
+        status: 'error',
+        failure: ApiFailure.unexpected(),
+      });
     }
 
     refreshing ??= options.onUnauthorized().finally(() => {
@@ -68,13 +97,16 @@ export const createApiClient = (options: ApiClientOptions) => {
       }
 
       const currentToken = options.getAccessToken?.() ?? null;
+      const outcome: RefreshOutcome =
+        currentToken === sent.token ? await refresh() : { status: 'refreshed' };
 
-      if (currentToken === sent.token) {
-        const refreshed = await refresh();
+      if (outcome.status === 'invalid') {
+        options.onSessionExpired?.();
+        return response;
+      }
 
-        if (!refreshed) {
-          return response;
-        }
+      if (outcome.status === 'error') {
+        return createRefreshErrorResponse(outcome.failure);
       }
 
       const token = options.getAccessToken?.() ?? null;
