@@ -2,6 +2,8 @@
 
 SPA для приложения «Цели и рефлексия». Задача #1 — каркас приложения, API-клиент, авторизация, базовые формы и локальные моки.
 
+Макеты и UI-kit: [`docs/design/index.html`](docs/design/index.html), [`docs/design/ui-kit.html`](docs/design/ui-kit.html).
+
 ## Стек
 
 - React 19, TypeScript, Vite

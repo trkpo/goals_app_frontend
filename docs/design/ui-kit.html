@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UI-kit — Капсула времени</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header__inner">
+        <a class="logo" href="index.html">Капсула времени<span>.</span></a>
+        <nav class="nav">
+          <a class="nav__link" href="my-goals.html"><i data-lucide="target"></i> <span>Мои цели</span></a>
+          <a class="nav__link" href="feed.html"><i data-lucide="layout-list"></i> <span>Лента</span></a>
+          <a class="nav__link" href="profile.html"><i data-lucide="user"></i> <span>Профиль</span></a>
+        </nav>
+        <div class="header__actions">
+          <a class="btn btn--ghost btn--sm" href="index.html">
+            <i data-lucide="arrow-left"></i> К макетам
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="container">
+        <h1>UI-kit</h1>
+        <p class="muted">
+          Базовые компоненты для экранов приложения. Цвета, отступы и радиусы задаются
+          CSS-переменными в <code>styles.css</code>.
+        </p>
+
+        <section class="index-section">
+          <h2>Кнопки</h2>
+          <div class="kit-grid">
+            <div class="kit-card">
+              <div class="kit-label">Основные</div>
+              <div class="kit-row">
+                <button class="btn btn--primary" type="button">Сохранить</button>
+                <button class="btn btn--ghost" type="button">Отмена</button>
+                <button class="btn btn--danger" type="button">Удалить</button>
+                <button class="btn btn--link" type="button">Подробнее</button>
+              </div>
+            </div>
+            <div class="kit-card">
+              <div class="kit-label">Состояния</div>
+              <div class="kit-row">
+                <button class="btn btn--primary" type="button" disabled>Недоступно</button>
+                <button class="btn btn--ghost btn--sm" type="button">Маленькая</button>
+                <button class="btn btn--primary btn--block" type="button">На всю ширину</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="index-section">
+          <h2>Поля и ошибки</h2>
+          <div class="kit-grid">
+            <div class="kit-card">
+              <div class="field">
+                <label class="field__label" for="kit-email">E-mail</label>
+                <input class="input" id="kit-email" name="email" type="email" placeholder="user@example.com" />
+                <div class="field__hint">Используется для входа и восстановления пароля</div>
+              </div>
+              <div class="field has-error">
+                <label class="field__label" for="kit-email-error">E-mail с ошибкой</label>
+                <input
+                  class="input"
+                  id="kit-email-error"
+                  name="email-error"
+                  type="email"
+                  value="user@"
+                  aria-invalid="true"
+                  aria-describedby="kit-email-error-message"
+                />
+                <div class="field__error" id="kit-email-error-message" role="alert">Некорректный адрес</div>
+              </div>
+              <div class="field">
+                <label class="field__label" for="kit-readonly">Только чтение</label>
+                <input class="input" id="kit-readonly" value="Цель уже запущена" readonly />
+              </div>
+            </div>
+            <div class="kit-card">
+              <div class="field">
+                <label class="field__label" for="kit-textarea">Путь достижения</label>
+                <textarea class="textarea" id="kit-textarea" rows="4">## План
+1. Первый шаг
+2. Второй шаг</textarea>
+              </div>
+              <div class="field">
+                <label class="field__label" for="kit-select">Статус</label>
+                <select class="select" id="kit-select">
+                  <option>Черновик</option>
+                  <option>Активен</option>
+                  <option>Завершён</option>
+                </select>
+              </div>
+              <label class="checkbox">
+                <input type="checkbox" checked />
+                <span>Дублировать напоминания на e-mail</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="index-section">
+          <h2>Код подтверждения</h2>
+          <div class="kit-card">
+            <div class="code-input">
+              <input inputmode="numeric" maxlength="1" value="1" aria-label="Цифра 1" />
+              <input inputmode="numeric" maxlength="1" value="2" aria-label="Цифра 2" />
+              <input inputmode="numeric" maxlength="1" value="3" aria-label="Цифра 3" />
+              <input inputmode="numeric" maxlength="1" value="4" aria-label="Цифра 4" />
+              <input inputmode="numeric" maxlength="1" value="5" aria-label="Цифра 5" />
+              <input inputmode="numeric" maxlength="1" value="6" aria-label="Цифра 6" />
+            </div>
+            <div class="code-meta">
+              <span>Код действует 10 минут</span>
+              <span>Отправить повторно через 04:58</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="index-section">
+          <h2>Сообщения</h2>
+          <div class="kit-grid">
+            <div class="kit-card">
+              <div class="kit-label">Ошибки полей</div>
+              <div class="field has-error">
+                <label class="field__label" for="kit-password-error">Пароль</label>
+                <input class="input" id="kit-password-error" type="password" value="secret" aria-invalid="true" />
+                <div class="field__error" role="alert">
+                  Пароль: 8–32 символа ASCII, минимум одна цифра и одна заглавная буква
+                </div>
+              </div>
+            </div>
+            <div class="kit-card">
+              <div class="kit-label">Всплывающие уведомления</div>
+              <div class="toast-example">
+                <div class="toast toast--success" role="status">
+                  <i data-lucide="check-circle"></i>
+                  <span>Цель сохранена</span>
+                </div>
+                <div class="toast toast--warning" role="status">
+                  <i data-lucide="bell"></i>
+                  <span>Пора вернуться к цели «Пробежать полумарафон»</span>
+                </div>
+                <div class="toast toast--error" role="alert">
+                  <i data-lucide="mail-x"></i>
+                  <span>Не удалось отправить письмо</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="index-section">
+          <h2>Статусы и фильтры</h2>
+          <div class="kit-card">
+            <div class="kit-row">
+              <span class="badge badge--draft">Черновик</span>
+              <span class="badge badge--active">Активен</span>
+              <span class="badge badge--done">Завершён</span>
+              <span class="badge badge--success">Сбылось</span>
+              <span class="badge badge--partial">Частично сбылось</span>
+              <span class="badge badge--fail">Не сбылось</span>
+            </div>
+            <div class="chip-row mt-16">
+              <button class="chip is-active" type="button">Все</button>
+              <button class="chip" type="button">Черновик</button>
+              <button class="chip" type="button">Активен</button>
+              <button class="chip" type="button">Завершён</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="index-section">
+          <h2>Пустое состояние</h2>
+          <div class="empty">
+            <i data-lucide="inbox"></i>
+            <div class="empty__title mt-16">Целей пока нет</div>
+            <p class="small">Создайте первую цель и опишите путь к её достижению.</p>
+            <button class="btn btn--primary btn--sm" type="button">Создать цель</button>
+          </div>
+        </section>
+
+        <section class="index-section">
+          <h2>Карточки</h2>
+          <div class="kit-grid">
+            <div class="card">
+              <div class="kit-label">Карточка</div>
+              <h3>Пробежать полумарафон</h3>
+              <p class="small muted">Планируемая дата: 20 октября 2026</p>
+              <div class="kit-row">
+                <span class="badge badge--active">Активен</span>
+                <span class="small muted">Ожидаемый результат: 12 км без остановки</span>
+              </div>
+            </div>
+            <div class="post">
+              <div class="post__head">
+                <span class="avatar avatar--sm avatar-3"></span>
+                <div>
+                  <div class="post__author">Марина</div>
+                  <div class="post__date">29 ноября 2026</div>
+                </div>
+              </div>
+              <h3 class="post__title">Пробежать полумарафон</h3>
+              <p class="post__excerpt">Сбылось. Подготовка заняла три месяца.</p>
+              <div class="post__foot">
+                <span class="badge badge--success">Сбылось</span>
+                <span class="small muted">Самооценка: 8/10</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>
+      window.lucide?.createIcons();
+    </script>
+  </body>
+</html>

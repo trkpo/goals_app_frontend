@@ -12,6 +12,7 @@ export default tseslint.config(
       'dist',
       'coverage',
       'node_modules',
+      'docs/design',
       'public/mockServiceWorker.js',
       'src/shared/api/schema.d.ts',
     ],
