@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Профиль</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="profile">
+<header class="header">
+  <div class="container header__inner">
+    <a class="logo" href="feed.html">Капсула времени<span>.</span></a>
+    <nav class="nav">
+      <a class="nav__link" href="my-goals.html"><i data-lucide="target"></i> <span>Мои цели</span></a>
+      <a class="nav__link" href="feed.html"><i data-lucide="layout-list"></i> <span>Лента</span></a>
+      <a class="nav__link is-active" href="profile.html"><i data-lucide="user"></i> <span>Профиль</span></a>
+    </nav>
+    <div class="header__actions">
+      <a class="btn btn--ghost btn--sm" href="login.html"><i data-lucide="log-out"></i> Выйти</a>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container container--narrow">
+
+    <div data-panel="view">
+      <h1>Профиль</h1>
+      <div class="profile-head mt-16">
+        <span class="avatar avatar--xl avatar-3"></span>
+        <div class="profile-head__info">
+          <h2 class="profile-head__name">Марина К.</h2>
+          <div class="profile-head__meta">marina@example.com · скрыт от других</div>
+          <div class="profile-head__meta">Регистрация: 14 марта 2026</div>
+        </div>
+        <div class="stack">
+          <a class="btn btn--ghost btn--sm" href="profile.html?state=avatars"><i data-lucide="image"></i> Сменить аватар</a>
+          <a class="btn btn--ghost btn--sm" href="profile.html?state=nickname"><i data-lucide="type"></i> Никнейм</a>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat__value">12</div><div class="stat__label">Создано целей</div></div>
+        <div class="stat"><div class="stat__value">5</div><div class="stat__label">Опубликовано</div></div>
+        <div class="stat"><div class="stat__value">7,4</div><div class="stat__label">Средняя самооценка</div></div>
+      </div>
+      <div class="card mt-24">
+        <h3>Безопасность и данные</h3>
+        <div class="settings-row"><div><div class="settings-row__title">E-mail</div><div class="settings-row__sub">marina@example.com</div></div><a class="btn btn--ghost btn--sm" href="profile.html?state=email">Изменить</a></div>
+        <div class="settings-row"><div><div class="settings-row__title">Пароль</div><div class="settings-row__sub">Обновлён 4 месяца назад</div></div><a class="btn btn--ghost btn--sm" href="profile.html?state=password">Изменить</a></div>
+        <div class="settings-row"><div><div class="settings-row__title">Удаление аккаунта</div><div class="settings-row__sub">Доступ прекращается сразу, данные — за 24 часа</div></div><a class="btn btn--danger btn--sm" href="profile.html?state=delete">Удалить</a></div>
+      </div>
+      <div class="card mt-24">
+        <h3>Напоминания</h3>
+        <div class="settings-row"><div><div class="settings-row__title">Список напоминаний по целям</div><div class="settings-row__sub">Настраивается по каждой цели отдельно</div></div><a class="btn btn--ghost btn--sm" href="reminders.html">Перейти</a></div>
+        <div class="settings-row"><div><div class="settings-row__title">Дублирование на e-mail</div><div class="settings-row__sub">Глобальная настройка профиля</div></div><a class="btn btn--ghost btn--sm" href="reminders.html?state=email-off">Открыть</a></div>
+      </div>
+    </div>
+
+    <div data-panel="empty" class="hidden">
+      <h1>Профиль</h1>
+      <div class="profile-head mt-16">
+        <span class="avatar avatar--xl avatar-5"></span>
+        <div class="profile-head__info">
+          <h2 class="profile-head__name">Новый Пользователь</h2>
+          <div class="profile-head__meta">new@example.com</div>
+          <div class="profile-head__meta">Регистрация: 10 октября 2026</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat__value">0</div><div class="stat__label">Создано целей</div></div>
+        <div class="stat"><div class="stat__value">0</div><div class="stat__label">Опубликовано</div></div>
+        <div class="stat"><div class="stat__value">0,0</div><div class="stat__label">Средняя самооценка</div></div>
+      </div>
+    </div>
+
+    <div data-panel="nickname" class="hidden">
+      <h1>Изменить никнейм</h1>
+      <div class="card mt-16">
+        <div class="field has-error">
+          <label class="field__label">Никнейм</label>
+          <input class="input" value="М" maxlength="30">
+          <div class="field__hint">От 2 до 30 символов.</div>
+          <div class="field__error">Никнейм должен быть от 2 до 30 символов</div>
+        </div>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="profile.html">Отмена</a><button class="btn btn--primary btn--sm">Сохранить</button></div>
+      </div>
+    </div>
+
+    <div data-panel="avatars" class="hidden">
+      <h1>Выбор аватара</h1>
+      <p class="muted small">Выберите один из готовых вариантов.</p>
+      <div class="card mt-16">
+        <div class="avatar-picker">
+          <button class="avatar-picker__item"><span class="avatar avatar-1"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-2"></span></button>
+          <button class="avatar-picker__item is-selected"><span class="avatar avatar-3"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-4"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-5"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-6"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-7"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-8"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-9"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-10"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-11"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-12"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-13"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-14"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-15"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-16"></span></button>
+        </div>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="profile.html">Отмена</a><button class="btn btn--primary btn--sm">Сохранить</button></div>
+      </div>
+    </div>
+
+    <div data-panel="avatars-off" class="hidden">
+      <h1>Выбор аватара</h1>
+      <div class="warning-banner mt-8">
+        <i data-lucide="triangle-alert"></i>
+        <div>Набор аватаров временно недоступен. Остальные функции приложения работают, попробуйте позже.</div>
+      </div>
+      <div class="card mt-8">
+        <div class="avatar-picker is-unavailable">
+          <button class="avatar-picker__item"><span class="avatar avatar-1"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-2"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-3"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-4"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-5"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-6"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-7"></span></button>
+          <button class="avatar-picker__item"><span class="avatar avatar-8"></span></button>
+          <div class="avatar-picker__overlay">Набор аватаров временно недоступен</div>
+        </div>
+      </div>
+    </div>
+
+    <div data-panel="email" class="hidden">
+      <h1>Изменить e-mail</h1>
+      <div class="card mt-16">
+        <div class="field"><label class="field__label">Новый e-mail</label><input class="input" type="email" value="marina.new@example.com"></div>
+        <p class="muted small">Подтвердите адрес кодом из письма. Если не подтвердить — e-mail останется старым.</p>
+        <div class="code-input">
+          <input maxlength="1" inputmode="numeric">
+          <input maxlength="1" inputmode="numeric">
+          <input maxlength="1" inputmode="numeric">
+          <input maxlength="1" inputmode="numeric">
+          <input maxlength="1" inputmode="numeric">
+          <input maxlength="1" inputmode="numeric">
+        </div>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="profile.html">Отмена</a><button class="btn btn--primary btn--sm">Подтвердить</button></div>
+      </div>
+    </div>
+
+    <div data-panel="password" class="hidden">
+      <h1>Изменить пароль</h1>
+      <div class="card mt-16">
+        <div class="field"><label class="field__label">Текущий пароль</label><input class="input" type="password"></div>
+        <div class="field has-error">
+          <label class="field__label">Новый пароль</label>
+          <input class="input" type="password" value="short">
+          <div class="field__hint">8–32 символа, цифра, заглавная буква.</div>
+          <div class="field__error">8–32 символа, хотя бы одна цифра и заглавная буква</div>
+        </div>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="profile.html">Отмена</a><button class="btn btn--primary btn--sm">Сохранить</button></div>
+      </div>
+    </div>
+
+    <div data-panel="delete" class="hidden">
+      <h1>Удаление аккаунта</h1>
+      <div class="warning-banner mt-8">
+        <i data-lucide="triangle-alert"></i>
+        <div>После подтверждения доступ к личным целям и публикациям прекратится немедленно. Фактическое удаление данных — в течение 24 часов.</div>
+      </div>
+      <div class="card">
+        <label class="checkbox"><input type="checkbox"><span>Я понимаю, что действие необратимо</span></label>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="profile.html">Отмена</a><button class="btn btn--danger btn--sm"><i data-lucide="trash-2"></i> Удалить аккаунт</button></div>
+      </div>
+    </div>
+
+    <div class="mt-24"><a class="btn btn--link btn--sm" href="index.html">← Все состояния</a></div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

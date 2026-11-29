@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мои цели</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="my-goals">
+<header class="header">
+  <div class="container header__inner">
+    <a class="logo" href="feed.html">Капсула времени<span>.</span></a>
+    <nav class="nav">
+      <a class="nav__link is-active" href="my-goals.html"><i data-lucide="target"></i> <span>Мои цели</span></a>
+      <a class="nav__link" href="feed.html"><i data-lucide="layout-list"></i> <span>Лента</span></a>
+      <a class="nav__link" href="profile.html"><i data-lucide="user"></i> <span>Профиль</span></a>
+    </nav>
+    <div class="header__actions">
+      <a class="avatar avatar--sm avatar-3" href="profile.html"></a>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container">
+    <div class="toolbar">
+      <h1>Мои цели</h1>
+      <a class="btn btn--primary" href="goal-editor.html"><i data-lucide="plus"></i> Создать цель</a>
+    </div>
+
+    <div class="toolbar">
+      <div class="chip-row">
+        <a class="chip" href="my-goals.html">Все</a>
+        <a class="chip" href="my-goals.html?state=draft">Черновик</a>
+        <a class="chip" href="my-goals.html?state=active">Активен</a>
+        <a class="chip" href="my-goals.html?state=done">Завершён</a>
+      </div>
+      <select class="select" style="width:auto">
+        <option>По дате создания (новые)</option>
+        <option>По дате создания (старые)</option>
+      </select>
+    </div>
+
+    <div data-list>
+      <article class="post" data-goal="active">
+        <div class="post__head">
+          <span class="badge badge--active">Активен</span>
+          <span class="post__date" style="margin-left:auto">Создана 12 сентября 2026</span>
+        </div>
+        <h3 class="post__title">Выучить испанский до уровня B1</h3>
+        <p class="post__excerpt">Дата завершения: 1 декабря 2026. Ожидаемый результат: свободный разговор на бытовые темы.</p>
+      </article>
+
+      <article class="post" data-goal="draft">
+        <div class="post__head">
+          <span class="badge badge--draft">Черновик</span>
+          <span class="post__date" style="margin-left:auto">Создана 8 октября 2026</span>
+        </div>
+        <h3 class="post__title">Собрать домашний сервер</h3>
+        <p class="post__excerpt">Ожидаемый результат не заполнен.</p>
+      </article>
+
+      <article class="post" data-goal="done">
+        <div class="post__head">
+          <span class="badge badge--done">Завершён</span>
+          <span class="post__date" style="margin-left:auto">Завершена 2 октября 2026</span>
+        </div>
+        <h3 class="post__title">Пробежать 10 км без остановки</h3>
+        <p class="post__excerpt">Итог сохранён, самооценка 8 / 10.</p>
+      </article>
+    </div>
+
+    <div class="empty hidden" data-empty>
+      <div class="empty__title">Нет целей</div>
+      <div>Создайте первую цель, чтобы начать отслеживать прогресс.</div>
+      <a class="btn btn--primary mt-16" href="goal-editor.html"><i data-lucide="plus"></i> Создать цель</a>
+    </div>
+
+    <div class="mt-24"><a class="btn btn--link btn--sm" href="index.html">← Все состояния</a></div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
