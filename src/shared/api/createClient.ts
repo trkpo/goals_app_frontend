@@ -115,7 +115,13 @@ export const createApiClient = (options: ApiClientOptions) => {
         sent.copy.headers.set('Authorization', `Bearer ${token}`);
       }
 
-      return fetch(sent.copy);
+      const retried = await fetch(sent.copy);
+
+      if (retried.status === 401) {
+        options.onSessionExpired?.();
+      }
+
+      return retried;
     },
   };
 
