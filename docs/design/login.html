@@ -13,13 +13,13 @@
     <h1>Вход</h1>
     <form novalidate onsubmit="return false">
       <div class="field">
-        <label class="field__label">E-mail</label>
-        <input class="input" name="email" type="email">
+        <label class="field__label" for="login-email">E-mail</label>
+        <input class="input" id="login-email" name="email" type="email">
         <div class="field__error"></div>
       </div>
       <div class="field">
-        <label class="field__label">Пароль</label>
-        <input class="input" name="password" type="password">
+        <label class="field__label" for="login-password">Пароль</label>
+        <input class="input" id="login-password" name="password" type="password">
         <div class="field__error"></div>
       </div>
       <button class="btn btn--primary btn--block" type="submit">Войти</button>

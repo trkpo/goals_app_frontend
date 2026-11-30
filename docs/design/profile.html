@@ -77,8 +77,8 @@
       <h1>Изменить никнейм</h1>
       <div class="card mt-16">
         <div class="field has-error">
-          <label class="field__label">Никнейм</label>
-          <input class="input" value="М" maxlength="30">
+          <label class="field__label" for="profile-nickname">Никнейм</label>
+          <input class="input" id="profile-nickname" value="М" maxlength="30">
           <div class="field__hint">От 2 до 30 символов.</div>
           <div class="field__error">Никнейм должен быть от 2 до 30 символов</div>
         </div>
@@ -136,15 +136,15 @@
     <div data-panel="email" class="hidden">
       <h1>Изменить e-mail</h1>
       <div class="card mt-16">
-        <div class="field"><label class="field__label">Новый e-mail</label><input class="input" type="email" value="marina.new@example.com"></div>
+        <div class="field"><label class="field__label" for="profile-email">Новый e-mail</label><input class="input" id="profile-email" type="email" value="marina.new@example.com"></div>
         <p class="muted small">Подтвердите адрес кодом из письма. Если не подтвердить — e-mail останется старым.</p>
         <div class="code-input">
-          <input maxlength="1" inputmode="numeric">
-          <input maxlength="1" inputmode="numeric">
-          <input maxlength="1" inputmode="numeric">
-          <input maxlength="1" inputmode="numeric">
-          <input maxlength="1" inputmode="numeric">
-          <input maxlength="1" inputmode="numeric">
+          <input aria-label="Цифра 1" maxlength="1" inputmode="numeric">
+          <input aria-label="Цифра 2" maxlength="1" inputmode="numeric">
+          <input aria-label="Цифра 3" maxlength="1" inputmode="numeric">
+          <input aria-label="Цифра 4" maxlength="1" inputmode="numeric">
+          <input aria-label="Цифра 5" maxlength="1" inputmode="numeric">
+          <input aria-label="Цифра 6" maxlength="1" inputmode="numeric">
         </div>
         <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="profile.html">Отмена</a><button class="btn btn--primary btn--sm">Подтвердить</button></div>
       </div>
@@ -153,10 +153,10 @@
     <div data-panel="password" class="hidden">
       <h1>Изменить пароль</h1>
       <div class="card mt-16">
-        <div class="field"><label class="field__label">Текущий пароль</label><input class="input" type="password"></div>
+        <div class="field"><label class="field__label" for="profile-current-password">Текущий пароль</label><input class="input" id="profile-current-password" type="password"></div>
         <div class="field has-error">
-          <label class="field__label">Новый пароль</label>
-          <input class="input" type="password" value="short">
+          <label class="field__label" for="profile-new-password">Новый пароль</label>
+          <input class="input" id="profile-new-password" type="password" value="short">
           <div class="field__hint">8–32 символа, цифра, заглавная буква.</div>
           <div class="field__error">8–32 символа, хотя бы одна цифра и заглавная буква</div>
         </div>

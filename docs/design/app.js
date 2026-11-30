@@ -32,7 +32,7 @@ function initLogin(){
   if(s === 'invalid-email'){ setVal('[name=email]', 'marina.example.com'); setFieldError(document.querySelector('[name=email]'), 'Некорректный адрес'); }
   if(s === 'unknown'){ setVal('[name=email]', 'unknown@example.com'); setFieldError(document.querySelector('[name=email]'), 'Пользователь с таким e-mail не найден'); }
   if(s === 'wrong-pass'){ setVal('[name=email]', 'marina@example.com'); setVal('[name=password]', 'wrongpass'); setFieldError(document.querySelector('[name=password]'), 'Неверный пароль'); }
-  if(s === 'pending'){ setVal('[name=email]', 'pending@example.com'); setFieldError(document.querySelector('[name=email]'), 'Пользователь с таким e-mail не найден'); }
+  if(s === 'pending'){ setVal('[name=email]', 'pending@example.com'); setFieldError(document.querySelector('[name=email]'), 'Подтвердите e-mail, чтобы войти'); }
 }
 
 /* ---------- Регистрация ---------- */

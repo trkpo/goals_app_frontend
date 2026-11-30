@@ -76,21 +76,21 @@
       <h1>Завершить цель</h1>
       <div class="card mt-16">
         <div class="field">
-          <label class="field__label">Результат</label>
-          <div class="chip-row">
+          <div class="field__label" id="reflect-success-result-label">Результат</div>
+          <div class="chip-row" role="group" aria-labelledby="reflect-success-result-label">
             <button class="chip is-active">Сбылось</button>
             <button class="chip">Частично сбылось</button>
             <button class="chip">Не сбылось</button>
           </div>
         </div>
         <div class="field">
-          <label class="field__label">Что фактически произошло</label>
-          <textarea class="textarea">Пробежал 12,4 км, темп 5:50.</textarea>
+          <label class="field__label" for="reflect-success-fact">Что фактически произошло</label>
+          <textarea class="textarea" id="reflect-success-fact">Пробежал 12,4 км, темп 5:50.</textarea>
           <div class="field__hint">Поле необязательно при «Сбылось».</div>
         </div>
         <div class="field">
-          <label class="field__label">Самооценка (1–10)</label>
-          <input class="input" type="number" min="1" max="10" value="9" style="max-width:100px">
+          <label class="field__label" for="reflect-success-score">Самооценка (1–10)</label>
+          <input class="input" id="reflect-success-score" type="number" min="1" max="10" value="9" style="max-width:100px">
         </div>
         <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="my-goals.html">Отмена</a><button class="btn btn--primary btn--sm">Завершить цель</button></div>
       </div>
@@ -100,21 +100,21 @@
       <h1>Завершить цель</h1>
       <div class="card mt-16">
         <div class="field">
-          <label class="field__label">Результат</label>
-          <div class="chip-row">
+          <div class="field__label" id="reflect-partial-result-label">Результат</div>
+          <div class="chip-row" role="group" aria-labelledby="reflect-partial-result-label">
             <button class="chip">Сбылось</button>
             <button class="chip is-active">Частично сбылось</button>
             <button class="chip">Не сбылось</button>
           </div>
         </div>
         <div class="field has-error">
-          <label class="field__label">Что фактически произошло</label>
-          <textarea class="textarea" data-reflect-text></textarea>
+          <label class="field__label" for="reflect-partial-fact">Что фактически произошло</label>
+          <textarea class="textarea" id="reflect-partial-fact" data-reflect-text></textarea>
           <div class="field__error">Обязательное поле при выборе «Частично сбылось»</div>
         </div>
         <div class="field">
-          <label class="field__label">Самооценка (1–10)</label>
-          <input class="input" type="number" min="1" max="10" value="6" style="max-width:100px">
+          <label class="field__label" for="reflect-partial-score">Самооценка (1–10)</label>
+          <input class="input" id="reflect-partial-score" type="number" min="1" max="10" value="6" style="max-width:100px">
         </div>
         <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="my-goals.html">Отмена</a><button class="btn btn--primary btn--sm">Завершить цель</button></div>
       </div>
@@ -124,21 +124,21 @@
       <h1>Завершить цель</h1>
       <div class="card mt-16">
         <div class="field">
-          <label class="field__label">Результат</label>
-          <div class="chip-row">
+          <div class="field__label" id="reflect-fail-result-label">Результат</div>
+          <div class="chip-row" role="group" aria-labelledby="reflect-fail-result-label">
             <button class="chip">Сбылось</button>
             <button class="chip">Частично сбылось</button>
             <button class="chip is-active">Не сбылось</button>
           </div>
         </div>
         <div class="field">
-          <label class="field__label">Что фактически произошло</label>
-          <textarea class="textarea">Проект не вышел за пределы прототипа.</textarea>
+          <label class="field__label" for="reflect-fail-fact">Что фактически произошло</label>
+          <textarea class="textarea" id="reflect-fail-fact">Проект не вышел за пределы прототипа.</textarea>
           <div class="field__hint">Поле обязательно при «Не сбылось».</div>
         </div>
         <div class="field">
-          <label class="field__label">Самооценка (1–10)</label>
-          <input class="input" type="number" min="1" max="10" value="4" style="max-width:100px">
+          <label class="field__label" for="reflect-fail-score">Самооценка (1–10)</label>
+          <input class="input" id="reflect-fail-score" type="number" min="1" max="10" value="4" style="max-width:100px">
         </div>
         <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="my-goals.html">Отмена</a><button class="btn btn--primary btn--sm">Завершить цель</button></div>
       </div>

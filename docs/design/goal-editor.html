@@ -37,28 +37,28 @@
 
     <div class="card mt-16">
       <div class="field">
-        <label class="field__label">Заголовок</label>
-        <input class="input" data-title data-required data-error="Обязательное поле" value="Пробежать полумарафон">
+        <label class="field__label" for="goal-title">Заголовок</label>
+        <input class="input" id="goal-title" data-title data-required data-error="Обязательное поле" value="Пробежать полумарафон">
         <div class="field__error"></div>
       </div>
       <div class="field">
-        <label class="field__label">Цель / план</label>
-        <textarea class="textarea" data-goal-plan data-required data-error="Обязательное поле">Выйти на старт и финишировать без остановки.</textarea>
+        <label class="field__label" for="goal-plan">Цель / план</label>
+        <textarea class="textarea" id="goal-plan" data-goal-plan data-required data-error="Обязательное поле">Выйти на старт и финишировать без остановки.</textarea>
         <div class="field__error"></div>
       </div>
       <div class="field">
-        <label class="field__label">Путь достижения</label>
-        <textarea class="textarea" data-required data-error="Обязательное поле">Тренировки 4 раза в неделю, длинная пробежка по выходным.</textarea>
+        <label class="field__label" for="goal-path">Путь достижения</label>
+        <textarea class="textarea" id="goal-path" data-required data-error="Обязательное поле">Тренировки 4 раза в неделю, длинная пробежка по выходным.</textarea>
         <div class="field__error"></div>
       </div>
       <div class="field">
-        <label class="field__label">Планируемая дата завершения</label>
-        <input class="input" type="date" data-required data-error="Обязательное поле" value="2026-12-01">
+        <label class="field__label" for="goal-date">Планируемая дата завершения</label>
+        <input class="input" id="goal-date" type="date" data-required data-error="Обязательное поле" value="2026-12-01">
         <div class="field__error"></div>
       </div>
       <div class="field">
-        <label class="field__label">Ожидаемый результат</label>
-        <input class="input" data-required data-error="Обязательное поле" value="Финишировать без остановок">
+        <label class="field__label" for="goal-expected">Ожидаемый результат</label>
+        <input class="input" id="goal-expected" data-required data-error="Обязательное поле" value="Финишировать без остановок">
         <div class="field__error"></div>
       </div>
       <div class="row row--between mt-16">

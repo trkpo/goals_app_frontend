@@ -20,8 +20,8 @@
 
     <div data-panel="email">
       <div class="field">
-        <label class="field__label">E-mail</label>
-        <input class="input" type="email">
+        <label class="field__label" for="recovery-email">E-mail</label>
+        <input class="input" id="recovery-email" type="email">
         <div class="field__hint">Отправим 6-значный код, действующий 10 минут.</div>
       </div>
       <a class="btn btn--primary btn--block" href="recovery.html?state=code">Отправить код</a>
@@ -30,12 +30,12 @@
     <div data-panel="code" class="hidden">
       <p class="muted small">Введите 6-значный код из письма.</p>
       <div class="code-input">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 1" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 2" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 3" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 4" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 5" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 6" maxlength="1" inputmode="numeric">
       </div>
       <div class="field mt-8 hidden" data-code-error><div class="field__error" style="display:block;text-align:center">Код подтверждения некорректный</div></div>
       <div class="code-meta"><span>Действует 10 минут</span><span>Раз в 5 минут</span></div>
@@ -45,12 +45,12 @@
     <div data-panel="code-invalid" class="hidden">
       <p class="muted small">Введите 6-значный код из письма.</p>
       <div class="code-input">
-        <input maxlength="1" inputmode="numeric" value="0">
-        <input maxlength="1" inputmode="numeric" value="0">
-        <input maxlength="1" inputmode="numeric" value="0">
-        <input maxlength="1" inputmode="numeric" value="0">
-        <input maxlength="1" inputmode="numeric" value="0">
-        <input maxlength="1" inputmode="numeric" value="0">
+        <input aria-label="Цифра 1" maxlength="1" inputmode="numeric" value="0">
+        <input aria-label="Цифра 2" maxlength="1" inputmode="numeric" value="0">
+        <input aria-label="Цифра 3" maxlength="1" inputmode="numeric" value="0">
+        <input aria-label="Цифра 4" maxlength="1" inputmode="numeric" value="0">
+        <input aria-label="Цифра 5" maxlength="1" inputmode="numeric" value="0">
+        <input aria-label="Цифра 6" maxlength="1" inputmode="numeric" value="0">
       </div>
       <div class="field mt-8 hidden" data-code-error><div class="field__error" style="display:block;text-align:center">Код подтверждения некорректный</div></div>
       <a class="btn btn--primary btn--block mt-16" href="recovery.html?state=code-invalid">Проверить код</a>
@@ -58,8 +58,8 @@
 
     <div data-panel="password" class="hidden">
       <div class="field">
-        <label class="field__label">Новый пароль</label>
-        <input class="input" type="password">
+        <label class="field__label" for="recovery-new-password">Новый пароль</label>
+        <input class="input" id="recovery-new-password" type="password">
         <div class="field__hint">8–32 символа, цифра, заглавная буква.</div>
       </div>
       <a class="btn btn--primary btn--block" href="login.html">Сменить пароль</a>

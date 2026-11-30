@@ -9,118 +9,19 @@
 <body data-page="register">
 <div class="auth-shell">
   <div class="auth-card">
-    <div class="auth-card__brand"><!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Напоминания</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body data-page="reminders">
-<header class="header">
-  <div class="container header__inner">
-    <a class="logo" href="feed.html">Капсула времени<span>.</span></a>
-    <nav class="nav">
-      <a class="nav__link" href="my-goals.html"><i data-lucide="target"></i> <span>Мои цели</span></a>
-      <a class="nav__link" href="feed.html"><i data-lucide="layout-list"></i> <span>Лента</span></a>
-      <a class="nav__link" href="profile.html"><i data-lucide="user"></i> <span>Профиль</span></a>
-    </nav>
-  </div>
-</header>
-
-<main class="main">
-  <div class="container container--narrow">
-    <a class="btn btn--link btn--sm" href="profile.html">← В профиль</a>
-    <h1 class="mt-8">Напоминания</h1>
-    <p class="muted small">Срабатывают однократно и только для активных целей.</p>
-
-    <div data-panel="list">
-      <div class="card mt-16">
-        <div class="reminder-row">
-          <div class="reminder-row__main">
-            <div class="reminder-row__title">Выучить испанский до уровня B1 <span class="badge badge--active">Активен</span></div>
-            <div class="reminder-row__sub">Создана 12 сентября 2026 · напомнить 19 сентября 2026</div>
-          </div>
-          <div class="reminder-row__controls">
-            <label class="reminder-row__days">Через <input class="input" type="number" value="7"> дн.</label>
-            <label class="switch"><input type="checkbox" checked><span class="switch__slider"></span></label>
-            <a class="btn btn--ghost btn--sm" href="reminders.html?state=config"><i data-lucide="settings-2"></i></a>
-          </div>
-        </div>
-        <div class="reminder-row is-off">
-          <div class="reminder-row__main">
-            <div class="reminder-row__title">Пробежать полумарафон <span class="badge badge--active">Активен</span></div>
-            <div class="reminder-row__sub">Напоминание отключено</div>
-          </div>
-          <div class="reminder-row__controls">
-            <label class="reminder-row__days">Через <input class="input" type="number" value="5" disabled> дн.</label>
-            <label class="switch"><input type="checkbox"><span class="switch__slider"></span></label>
-          </div>
-        </div>
-        <div class="reminder-row is-off">
-          <div class="reminder-row__main">
-            <div class="reminder-row__title">Собрать домашний сервер <span class="badge badge--draft">Черновик</span></div>
-            <div class="reminder-row__sub">Не срабатывает для черновиков</div>
-          </div>
-          <div class="reminder-row__controls">
-            <label class="reminder-row__days">Через <input class="input" type="number" value="30" disabled> дн.</label>
-            <label class="switch"><input type="checkbox" disabled><span class="switch__slider"></span></label>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div data-panel="config" class="hidden">
-      <div class="card mt-16">
-        <div class="field">
-          <label class="field__label">Напомнить через N дней после создания</label>
-          <input class="input" type="number" value="5" min="1" max="365" style="max-width:120px">
-          <div class="field__hint">N — положительное целое число.</div>
-        </div>
-        <label class="checkbox"><input type="checkbox" checked><span>Напоминание включено</span></label>
-        <div class="field__hint mt-8">Отключение действует и на веб-уведомление, и на e-mail.</div>
-        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="reminders.html">Отмена</a><button class="btn btn--primary btn--sm">Сохранить</button></div>
-      </div>
-    </div>
-
-    <div data-panel="email" class="hidden">
-      <h2 class="mt-16">Дублирование на e-mail</h2>
-      <div class="card">
-        <div class="settings-row">
-          <div>
-            <div class="settings-row__title">Дублировать напоминания на e-mail</div>
-            <div class="settings-row__sub">По умолчанию выключено. Письмо содержит заголовок цели и ссылку.</div>
-          </div>
-          <label class="switch"><input type="checkbox" data-email-dup><span class="switch__slider"></span></label>
-        </div>
-        <div class="warning-banner hidden mt-8" data-email-error style="margin-bottom:0">
-          <i data-lucide="triangle-alert"></i>
-          <div>Не удалось отправить письмо. Уведомление в веб-приложении сохранено, повторная отправка e-mail не выполняется.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-24"><a class="btn btn--link btn--sm" href="index.html">← Все состояния</a></div>
-  </div>
-</main>
-
-<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-<script src="app.js"></script>
-</body>
-</html></span></div>
+    <div class="auth-card__brand">Капсула времени<span>.</span></div>
 
     <div data-step="form">
       <h1>Регистрация</h1>
       <form novalidate onsubmit="return false">
         <div class="field">
-          <label class="field__label">E-mail</label>
-          <input class="input" name="email" type="email">
+          <label class="field__label" for="register-email">E-mail</label>
+          <input class="input" id="register-email" name="email" type="email">
           <div class="field__error"></div>
         </div>
         <div class="field">
-          <label class="field__label">Пароль</label>
-          <input class="input" name="password" type="password">
+          <label class="field__label" for="register-password">Пароль</label>
+          <input class="input" id="register-password" name="password" type="password">
           <div class="field__hint">8–32 символа, хотя бы одна цифра и заглавная буква.</div>
           <div class="field__error"></div>
         </div>
@@ -133,12 +34,12 @@
       <h1>Подтверждение e-mail</h1>
       <p class="muted small">Введите 6-значный код из письма. Действует 10 минут.</p>
       <div class="code-input">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
-        <input maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 1" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 2" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 3" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 4" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 5" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 6" maxlength="1" inputmode="numeric">
       </div>
       <div class="field mt-8 hidden" data-code-error><div class="field__error" style="display:block;text-align:center">Код подтверждения некорректный</div></div>
       <div class="warning-banner mt-8 hidden" data-code-limit style="margin-bottom:0">
