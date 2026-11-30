@@ -1,9 +1,12 @@
 import { http, HttpResponse } from 'msw';
 import {
+  authenticateMockUser,
   clearMockSession,
   getMockUser,
   hasValidMockAccessToken,
+  isMockEmailTaken,
   rotateMockSession,
+  startMockSession,
   type MockUser,
 } from '../db';
 import { getMockScenario } from '../scenarios';
@@ -33,7 +36,100 @@ const currentUserResponse = (user: MockUser) => ({
   created_at: user.created_at,
 });
 
+const readJson = async (request: Request) => {
+  try {
+    return (await request.json()) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+};
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const passwordPattern = /^(?=.*\d)(?=.*[A-Z])[\x20-\x7e]{8,32}$/;
+
 export const authHandlers = [
+  http.post(`${API}/identity/auth/login`, async ({ request }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    const body = await readJson(request);
+
+    if (!body || typeof body.email !== 'string' || typeof body.password !== 'string') {
+      return errorResponse(400, 'REQUIRED_FIELD', 'Заполните поле');
+    }
+
+    const result = authenticateMockUser(body.email, body.password);
+
+    if (result === 'unknown') {
+      return errorResponse(401, 'USER_NOT_FOUND', 'Пользователь с таким e-mail не найден', 'email');
+    }
+
+    if (result === 'invalid-password') {
+      return errorResponse(401, 'INVALID_PASSWORD', 'Неверный пароль', 'password');
+    }
+
+    startMockSession();
+    const user = getMockUser();
+
+    return HttpResponse.json({
+      ...currentUserResponse(user),
+      access_token: 'mock-access-token',
+      token_type: 'Bearer',
+      expires_in: 3600,
+    });
+  }),
+  http.post(`${API}/identity/auth/register`, async ({ request }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    const body = await readJson(request);
+
+    if (!body || typeof body.email !== 'string' || typeof body.password !== 'string') {
+      return errorResponse(400, 'REQUIRED_FIELD', 'Заполните поле');
+    }
+
+    if (!emailPattern.test(body.email)) {
+      return errorResponse(400, 'INVALID_EMAIL', 'Некорректный адрес', 'email');
+    }
+
+    if (!passwordPattern.test(body.password)) {
+      return errorResponse(
+        400,
+        'WEAK_PASSWORD',
+        'Пароль: 8–32 символа ASCII, минимум одна цифра и одна заглавная буква',
+        'password',
+      );
+    }
+
+    if (isMockEmailTaken(body.email)) {
+      return errorResponse(409, 'EMAIL_TAKEN', 'Этот e-mail уже зарегистрирован', 'email');
+    }
+
+    return HttpResponse.json(
+      {
+        user_id: crypto.randomUUID(),
+        email: body.email,
+        created_at: new Date().toISOString(),
+        email_confirmation_sent: true,
+        email_confirmation_expires_in: 600,
+      },
+      { status: 201 },
+    );
+  }),
   http.post(`${API}/identity/auth/refresh`, () => {
     const scenario = getMockScenario();
 

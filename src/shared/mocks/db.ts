@@ -9,6 +9,8 @@ const MOCK_USER: MockUser = {
   created_at: '2026-10-19T18:00:00Z',
 };
 
+export const MOCK_USER_PASSWORD = 'Secret123';
+
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
 
@@ -21,6 +23,25 @@ export const getMockUser = () => MOCK_USER;
 
 export const getMockAccessToken = () => accessToken;
 
+export const isMockEmailTaken = (email: string) => {
+  const normalized = email.trim().toLowerCase();
+  return normalized === MOCK_USER.email || normalized === 'taken@example.com';
+};
+
+export type MockLoginResult = 'ok' | 'unknown' | 'invalid-password';
+
+export const authenticateMockUser = (email: string, password: string): MockLoginResult => {
+  if (email.trim().toLowerCase() !== MOCK_USER.email) {
+    return 'unknown';
+  }
+
+  if (password !== MOCK_USER_PASSWORD) {
+    return 'invalid-password';
+  }
+
+  return 'ok';
+};
+
 export const isMockSessionActive = () => Boolean(refreshToken) && !refreshExpired;
 
 export const hasValidMockAccessToken = (authorization: string | null) =>
@@ -32,13 +53,17 @@ export const issueMockAccessToken = () => {
   return accessToken;
 };
 
+export const startMockSession = () => {
+  refreshToken = `${MOCK_REFRESH_TOKEN}-${Date.now()}`;
+  return issueMockAccessToken();
+};
+
 export const rotateMockSession = () => {
   if (!isMockSessionActive()) {
     return null;
   }
 
-  refreshToken = `${MOCK_REFRESH_TOKEN}-${Date.now()}`;
-  return issueMockAccessToken();
+  return startMockSession();
 };
 
 export const expireMockAccessToken = () => {
