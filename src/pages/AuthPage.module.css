@@ -1,0 +1,30 @@
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.footer {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.footer + .footer {
+  margin-top: 6px;
+}
