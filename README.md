@@ -2,6 +2,8 @@
 
 SPA для приложения «Цели и рефлексия». Задача #1 — каркас приложения, API-клиент, авторизация, базовые формы и локальные моки.
 
+Макеты и UI-kit: [`docs/design/index.html`](docs/design/index.html), [`docs/design/ui-kit.html`](docs/design/ui-kit.html).
+
 ## Стек
 
 - React 19, TypeScript, Vite
@@ -137,9 +139,19 @@ src/
   app/          провайдеры, роутер, layouts, guards
   features/     доменные модули, сейчас auth
   pages/        страницы и заглушки
-  shared/       API, формы, UI-примитивы, конфигурация, моки
+  shared/       API, формы, React-компоненты, конфигурация, моки
   test/         настройка Vitest и MSW
 ```
+
+## React-кит
+
+Переиспользуемые компоненты лежат в `src/shared/components`. Общий barrel-файл — `src/shared/components/index.ts`.
+
+- Формы: `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Switch`, `CodeInput`, `FormField`, `FormError`.
+- Действия: `Button`, `IconButton`, `Chip`.
+- Отображение: `Badge`, `Avatar`, `AvatarPicker`, `Card`, `Block`, `EmptyState`, `StatGrid`, `SettingsRow`.
+- Обратная связь: `Toast`, `Banner`, `Dialog`, `Spinner`, `PageLoader`.
+- Навигация и layout: `Tabs`, `Toolbar`, `Stack`, `Row`.
 
 ## Проверки
 

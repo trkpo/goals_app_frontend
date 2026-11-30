@@ -1,0 +1,43 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  color: var(--primary-dark);
+  font-size: 12px;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.info {
+  border-color: #cfe9e5;
+  background: var(--accent-soft);
+}
+
+.info .icon {
+  color: var(--accent-dark);
+}
+
+.warning {
+  border-color: #f0dcb0;
+  background: var(--warning-bg);
+}
+
+.warning .icon {
+  color: var(--warning);
+}
+
+.error {
+  border-color: #f1c0bb;
+  background: var(--error-bg);
+}
+
+.error .icon {
+  color: var(--error);
+}

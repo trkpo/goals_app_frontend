@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="register">
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-card__brand">Капсула времени<span>.</span></div>
+
+    <div data-step="form">
+      <h1>Регистрация</h1>
+      <form novalidate onsubmit="return false">
+        <div class="field">
+          <label class="field__label" for="register-email">E-mail</label>
+          <input class="input" id="register-email" name="email" type="email">
+          <div class="field__error"></div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="register-password">Пароль</label>
+          <input class="input" id="register-password" name="password" type="password">
+          <div class="field__hint">8–32 символа, хотя бы одна цифра и заглавная буква.</div>
+          <div class="field__error"></div>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Создать аккаунт</button>
+      </form>
+      <div class="auth-card__foot">Уже есть аккаунт? <a href="login.html">Войти</a></div>
+    </div>
+
+    <div data-step="code" class="hidden">
+      <h1>Подтверждение e-mail</h1>
+      <p class="muted small">Введите 6-значный код из письма. Действует 10 минут.</p>
+      <div class="code-input">
+        <input aria-label="Цифра 1" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 2" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 3" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 4" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 5" maxlength="1" inputmode="numeric">
+        <input aria-label="Цифра 6" maxlength="1" inputmode="numeric">
+      </div>
+      <div class="field mt-8 hidden" data-code-error><div class="field__error" style="display:block;text-align:center">Код подтверждения некорректный</div></div>
+      <div class="warning-banner mt-8 hidden" data-code-limit style="margin-bottom:0">
+        <i data-lucide="timer"></i>
+        <div>Превышено 3 проверки в минуту. Подождите и попробуйте снова.</div>
+      </div>
+      <div class="warning-banner mt-8 hidden" data-code-lock style="margin-bottom:0">
+        <i data-lucide="timer-off"></i>
+        <div>Новый код можно запросить через 4:32.</div>
+      </div>
+      <button class="btn btn--primary btn--block mt-16" data-code-submit type="button">Подтвердить</button>
+      <div class="auth-card__foot"><a href="register.html?state=code-lock">Отправить код повторно</a></div>
+    </div>
+
+    <div class="auth-card__back"><a href="index.html">← Все состояния</a></div>
+  </div>
+</div>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

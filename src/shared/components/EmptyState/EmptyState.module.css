@@ -1,0 +1,31 @@
+.empty {
+  padding: 48px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  text-align: center;
+}
+
+.icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+  color: var(--border-strong);
+}
+
+.title {
+  margin: 0 0 6px;
+  color: var(--primary-dark);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.description {
+  margin: 0;
+  font-size: 13px;
+}
+
+.action {
+  margin-top: 16px;
+}

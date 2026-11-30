@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макеты — все состояния</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="header">
+  <div class="container header__inner">
+    <a class="logo" href="index.html">Капсула времени<span>.</span></a>
+    <nav class="nav">
+      <a class="nav__link" href="my-goals.html"><i data-lucide="target"></i> Мои цели</a>
+      <a class="nav__link" href="feed.html"><i data-lucide="layout-list"></i> Лента</a>
+      <a class="nav__link" href="profile.html"><i data-lucide="user"></i> Профиль</a>
+    </nav>
+    <div class="header__actions">
+      <a class="btn btn--ghost btn--sm" href="login.html"><i data-lucide="log-in"></i> Вход</a>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container">
+    <h1>Все состояния макетов</h1>
+    <p class="muted">Каждое состояние — та же страница с другим параметром <code>?state=</code>.</p>
+
+    <section class="index-section">
+      <h2>Вход</h2>
+      <div class="index-links">
+        <a class="index-link" href="login.html"><i data-lucide="log-in"></i> Пустая форма <span class="index-link__id">F_Auth_2</span></a>
+        <a class="index-link" href="login.html?state=filled"><i data-lucide="mail"></i> Введён e-mail <span class="index-link__id">F_Auth_2</span></a>
+        <a class="index-link" href="login.html?state=invalid-email"><i data-lucide="circle-alert"></i> Некорректный адрес <span class="index-link__id">F_Auth_3</span></a>
+        <a class="index-link" href="login.html?state=unknown"><i data-lucide="user-x"></i> Пользователь не найден <span class="index-link__id">F_Auth_4</span></a>
+        <a class="index-link" href="login.html?state=wrong-pass"><i data-lucide="key"></i> Неверный пароль <span class="index-link__id">F_Auth_5</span></a>
+        <a class="index-link" href="login.html?state=pending"><i data-lucide="mail-warning"></i> E-mail не подтверждён <span class="index-link__id">F_Auth_4</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Регистрация и подтверждение e-mail</h2>
+      <div class="index-links">
+        <a class="index-link" href="register.html"><i data-lucide="user-plus"></i> Пустая форма <span class="index-link__id">F_Auth_7</span></a>
+        <a class="index-link" href="register.html?state=taken"><i data-lucide="mail-x"></i> E-mail занят <span class="index-link__id">F_Auth_8</span></a>
+        <a class="index-link" href="register.html?state=weak-pass"><i data-lucide="shield-x"></i> Слабый пароль <span class="index-link__id">F_Auth_7</span></a>
+        <a class="index-link" href="register.html?state=code"><i data-lucide="mail-check"></i> Ввод кода <span class="index-link__id">F_Auth_12</span></a>
+        <a class="index-link" href="register.html?state=code-invalid"><i data-lucide="circle-alert"></i> Неверный код <span class="index-link__id">F_Auth_15</span></a>
+        <a class="index-link" href="register.html?state=code-limit"><i data-lucide="timer"></i> Лимит проверок <span class="index-link__id">F_Auth_13</span></a>
+        <a class="index-link" href="register.html?state=code-lock"><i data-lucide="timer-off"></i> Запрос заблокирован <span class="index-link__id">F_Auth_14</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Восстановление пароля</h2>
+      <div class="index-links">
+        <a class="index-link" href="recovery.html"><i data-lucide="mail"></i> Шаг 1 — e-mail <span class="index-link__id">F_Auth_16</span></a>
+        <a class="index-link" href="recovery.html?state=code"><i data-lucide="hash"></i> Шаг 2 — код <span class="index-link__id">F_Auth_12</span></a>
+        <a class="index-link" href="recovery.html?state=code-invalid"><i data-lucide="circle-alert"></i> Шаг 2 — неверный код <span class="index-link__id">F_Auth_15</span></a>
+        <a class="index-link" href="recovery.html?state=password"><i data-lucide="key"></i> Шаг 3 — новый пароль <span class="index-link__id">F_Auth_17</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Профиль</h2>
+      <div class="index-links">
+        <a class="index-link" href="profile.html"><i data-lucide="user"></i> Просмотр <span class="index-link__id">F_Prof_7</span></a>
+        <a class="index-link" href="profile.html?state=empty"><i data-lucide="user"></i> Без завершённых <span class="index-link__id">F_Prof_8</span></a>
+        <a class="index-link" href="profile.html?state=nickname"><i data-lucide="type"></i> Никнейм — ошибка <span class="index-link__id">F_Prof_1</span></a>
+        <a class="index-link" href="profile.html?state=avatars"><i data-lucide="image"></i> Выбор аватара <span class="index-link__id">F_Prof_2</span></a>
+        <a class="index-link" href="profile.html?state=avatars-off"><i data-lucide="triangle-alert"></i> Аватары недоступны <span class="index-link__id">F_Prof_3</span></a>
+        <a class="index-link" href="profile.html?state=email"><i data-lucide="mail"></i> Смена e-mail <span class="index-link__id">F_Prof_4</span></a>
+        <a class="index-link" href="profile.html?state=password"><i data-lucide="key"></i> Смена пароля <span class="index-link__id">F_Prof_5</span></a>
+        <a class="index-link" href="profile.html?state=delete"><i data-lucide="user-x"></i> Удаление аккаунта <span class="index-link__id">F_Prof_6</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Мои цели</h2>
+      <div class="index-links">
+        <a class="index-link" href="my-goals.html"><i data-lucide="target"></i> Все <span class="index-link__id">F_Goal_8</span></a>
+        <a class="index-link" href="my-goals.html?state=empty"><i data-lucide="inbox"></i> Пусто <span class="index-link__id">F_Common_2</span></a>
+        <a class="index-link" href="my-goals.html?state=draft"><i data-lucide="file-pen"></i> Фильтр — черновик <span class="index-link__id">F_Goal_10</span></a>
+        <a class="index-link" href="my-goals.html?state=active"><i data-lucide="play"></i> Фильтр — активен <span class="index-link__id">F_Goal_10</span></a>
+        <a class="index-link" href="my-goals.html?state=done"><i data-lucide="check-circle"></i> Фильтр — завершён <span class="index-link__id">F_Goal_10</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Редактор цели</h2>
+      <div class="index-links">
+        <a class="index-link" href="goal-editor.html"><i data-lucide="file-pen"></i> Черновик <span class="index-link__id">F_Goal_4</span></a>
+        <a class="index-link" href="goal-editor.html?state=active"><i data-lucide="lock"></i> Активен — readonly <span class="index-link__id">F_Goal_6</span></a>
+        <a class="index-link" href="goal-editor.html?state=errors"><i data-lucide="circle-alert"></i> Ошибки валидации <span class="index-link__id">F_Common_3</span></a>
+        <a class="index-link" href="goal-editor.html?state=autosave"><i data-lucide="cloud-check"></i> Автосохранение <span class="index-link__id">F_Goal_13</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Карточка цели и итог</h2>
+      <div class="index-links">
+        <a class="index-link" href="goal-detail.html"><i data-lucide="file-text"></i> Завершённая с итогом <span class="index-link__id">F_Ref_4</span></a>
+        <a class="index-link" href="goal-detail.html?state=active"><i data-lucide="play"></i> Активная — блок публикации <span class="index-link__id">F_Feed_10</span></a>
+        <a class="index-link" href="goal-detail.html?state=reflect-success"><i data-lucide="circle-check"></i> Итог — сбылось <span class="index-link__id">F_Ref_1</span></a>
+        <a class="index-link" href="goal-detail.html?state=reflect-partial"><i data-lucide="circle-dot"></i> Итог — частично <span class="index-link__id">F_Ref_2</span></a>
+        <a class="index-link" href="goal-detail.html?state=reflect-fail"><i data-lucide="circle-x"></i> Итог — не сбылось <span class="index-link__id">F_Ref_1</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Лента</h2>
+      <div class="index-links">
+        <a class="index-link" href="feed.html"><i data-lucide="layout-list"></i> По популярности <span class="index-link__id">F_Feed_2</span></a>
+        <a class="index-link" href="feed.html?state=new"><i data-lucide="arrow-down"></i> Новые <span class="index-link__id">F_Feed_3</span></a>
+        <a class="index-link" href="feed.html?state=old"><i data-lucide="arrow-up"></i> Старые <span class="index-link__id">F_Feed_3</span></a>
+        <a class="index-link" href="feed.html?state=filter-success"><i data-lucide="filter"></i> Сбылось <span class="index-link__id">F_Feed_9</span></a>
+        <a class="index-link" href="feed.html?state=filter-partial"><i data-lucide="filter"></i> Частично <span class="index-link__id">F_Feed_9</span></a>
+        <a class="index-link" href="feed.html?state=filter-fail"><i data-lucide="filter"></i> Не сбылось <span class="index-link__id">F_Feed_9</span></a>
+        <a class="index-link" href="feed.html?state=own"><i data-lucide="user"></i> Своя публикация <span class="index-link__id">F_Feed_6</span></a>
+        <a class="index-link" href="feed.html?state=blocked"><i data-lucide="ban"></i> Публикация запрещена <span class="index-link__id">F_Feed_10</span></a>
+        <a class="index-link" href="feed.html?state=hidden"><i data-lucide="eye-off"></i> Скрытие публикации <span class="index-link__id">F_Feed_8</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>UI-kit</h2>
+      <div class="index-links">
+        <a class="index-link" href="ui-kit.html"><i data-lucide="component"></i> Компоненты интерфейса <span class="index-link__id">F_Common_4</span></a>
+      </div>
+    </section>
+
+    <section class="index-section">
+      <h2>Напоминания</h2>
+      <div class="index-links">
+        <a class="index-link" href="reminders.html"><i data-lucide="bell"></i> Список <span class="index-link__id">F_Rem_1</span></a>
+        <a class="index-link" href="reminders.html?state=config"><i data-lucide="settings-2"></i> Настройка <span class="index-link__id">F_Rem_1</span></a>
+        <a class="index-link" href="reminders.html?state=email-off"><i data-lucide="mail"></i> Дублирование выкл. <span class="index-link__id">F_Rem_4</span></a>
+        <a class="index-link" href="reminders.html?state=email-on"><i data-lucide="mail-check"></i> Дублирование вкл. <span class="index-link__id">F_Rem_4</span></a>
+        <a class="index-link" href="reminders.html?state=email-error"><i data-lucide="triangle-alert"></i> Ошибка письма <span class="index-link__id">F_Rem_6</span></a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

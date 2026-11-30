@@ -1,27 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/components';
 import { expireMockAccessToken, expireMockRefreshToken, resetMockDb } from './db';
 import styles from './MockControls.module.css';
-
 export const MockControls = () => {
   const queryClient = useQueryClient();
-
   const expireAccess = () => {
     expireMockAccessToken();
     void queryClient.invalidateQueries();
   };
-
   const expireSession = () => {
     expireMockRefreshToken();
     expireMockAccessToken();
     void queryClient.invalidateQueries();
   };
-
   const reset = () => {
     resetMockDb();
     window.location.reload();
   };
-
   return (
     <aside className={styles.panel} aria-label="Управление моками">
       <span className={styles.label}>Mock API</span>

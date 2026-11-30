@@ -1,0 +1,86 @@
+.avatar {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+}
+
+.sm {
+  width: 28px;
+  height: 28px;
+}
+
+.md {
+  width: 40px;
+  height: 40px;
+}
+
+.xl {
+  width: 88px;
+  height: 88px;
+}
+
+.avatar1 {
+  background-image: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.avatar2 {
+  background-image: linear-gradient(135deg, #f093fb, #f5576c);
+}
+
+.avatar3 {
+  background-image: linear-gradient(135deg, #4facfe, #00f2fe);
+}
+
+.avatar4 {
+  background-image: linear-gradient(135deg, #43e97b, #38f9d7);
+}
+
+.avatar5 {
+  background-image: linear-gradient(135deg, #fa709a, #fee140);
+}
+
+.avatar6 {
+  background-image: linear-gradient(135deg, #30cfd0, #330867);
+}
+
+.avatar7 {
+  background-image: linear-gradient(135deg, #a8edea, #fed6e3);
+}
+
+.avatar8 {
+  background-image: linear-gradient(135deg, #ff9a9e, #fecfef);
+}
+
+.avatar9 {
+  background-image: linear-gradient(135deg, #ffecd2, #fcb69f);
+}
+
+.avatar10 {
+  background-image: linear-gradient(135deg, #ff8177, #b12a5b);
+}
+
+.avatar11 {
+  background-image: linear-gradient(135deg, #5ee7df, #b490ca);
+}
+
+.avatar12 {
+  background-image: linear-gradient(135deg, #c79081, #dfa579);
+}
+
+.avatar13 {
+  background-image: linear-gradient(135deg, #8e2de2, #4a00e0);
+}
+
+.avatar14 {
+  background-image: linear-gradient(135deg, #00c6ff, #0072ff);
+}
+
+.avatar15 {
+  background-image: linear-gradient(135deg, #f6d365, #fda085);
+}
+
+.avatar16 {
+  background-image: linear-gradient(135deg, #84fab0, #8fd3f4);
+}

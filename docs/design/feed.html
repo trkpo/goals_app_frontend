@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лента</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="feed">
+<header class="header">
+  <div class="container header__inner">
+    <a class="logo" href="feed.html">Капсула времени<span>.</span></a>
+    <nav class="nav">
+      <a class="nav__link" href="my-goals.html"><i data-lucide="target"></i> <span>Мои цели</span></a>
+      <a class="nav__link is-active" href="feed.html"><i data-lucide="layout-list"></i> <span>Лента</span></a>
+      <a class="nav__link" href="profile.html"><i data-lucide="user"></i> <span>Профиль</span></a>
+    </nav>
+    <div class="header__actions">
+      <a class="btn btn--ghost btn--sm" href="login.html"><i data-lucide="log-in"></i> Войти</a>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container">
+    <div class="toolbar">
+      <h1>Лента</h1>
+      <select class="select" data-sort style="width:auto">
+        <option>Самые популярные цели</option>
+        <option>От новых к старым</option>
+        <option>От старых к новым</option>
+      </select>
+    </div>
+
+    <div class="chip-row" style="margin-bottom:16px">
+      <a class="chip" href="feed.html">Все</a>
+      <a class="chip" href="feed.html?state=filter-success">Сбылось</a>
+      <a class="chip" href="feed.html?state=filter-partial">Частично сбылось</a>
+      <a class="chip" href="feed.html?state=filter-fail">Не сбылось</a>
+    </div>
+
+    <div class="warning-banner hidden" data-blocked>
+      <i data-lucide="ban"></i>
+      <div>Публиковать в ленте можно только цели со статусом «Завершён». Черновики и активные цели публиковать нельзя.</div>
+    </div>
+
+    <div class="info-banner hidden" data-hide-info>
+      <i data-lucide="eye-off"></i>
+      <div>Публикация станет невидимой в ленте. Связанные реакции сохранятся, публикацию можно опубликовать повторно.</div>
+    </div>
+
+    <article class="post">
+      <div class="post__head">
+        <span class="avatar avatar-3"></span>
+        <div>
+          <div class="post__author">Марина К.</div>
+          <div class="post__date">5 октября 2026</div>
+        </div>
+        <span class="badge badge--success" style="margin-left:auto">Сбылось</span>
+      </div>
+      <h3 class="post__title">Пробежать полумарафон за 3 месяца</h3>
+      <p class="post__excerpt">Цель — выйти на старт и финишировать без остановки.</p>
+      <div class="result-grid">
+        <div class="result-cell"><div class="result-cell__label">Ожидаемый</div><div class="result-cell__value">12 км без остановки</div></div>
+        <div class="result-cell"><div class="result-cell__label">Фактический</div><div class="result-cell__value">12,4 км, темп 5:50</div></div>
+        <div class="result-cell"><div class="result-cell__label">Самооценка</div><div class="result-cell__value">9 / 10</div></div>
+      </div>
+      <div class="post__foot">
+        <div class="reactions">
+          <button class="reaction"><i data-lucide="hand-heart"></i><span class="reaction__count">12</span></button>
+          <button class="reaction"><i data-lucide="zap"></i><span class="reaction__count">4</span></button>
+        </div>
+      </div>
+      <div class="info-banner hidden mt-8" data-own-note>
+        <i data-lucide="user"></i>
+        <div>Ваша публикация. Ставить реакции на свои посты нельзя.</div>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post__head">
+        <span class="avatar avatar-7"></span>
+        <div>
+          <div class="post__author">Игорь В.</div>
+          <div class="post__date">3 октября 2026</div>
+        </div>
+        <span class="badge badge--partial" style="margin-left:auto">Частично сбылось</span>
+      </div>
+      <h3 class="post__title">Прочитать 12 книг за год</h3>
+      <div class="result-grid">
+        <div class="result-cell"><div class="result-cell__label">Ожидаемый</div><div class="result-cell__value">12 книг</div></div>
+        <div class="result-cell"><div class="result-cell__label">Фактический</div><div class="result-cell__value">7 из 12</div></div>
+        <div class="result-cell"><div class="result-cell__label">Самооценка</div><div class="result-cell__value">6 / 10</div></div>
+      </div>
+      <div class="post__foot">
+        <div class="reactions">
+          <button class="reaction"><i data-lucide="hand-heart"></i><span class="reaction__count">8</span></button>
+          <button class="reaction"><i data-lucide="star"></i><span class="reaction__count">2</span></button>
+        </div>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post__head">
+        <span class="avatar avatar-11"></span>
+        <div>
+          <div class="post__author">Саша Т.</div>
+          <div class="post__date">1 октября 2026</div>
+        </div>
+        <span class="badge badge--fail" style="margin-left:auto">Не сбылось</span>
+      </div>
+      <h3 class="post__title">Запустить пет-проект до конца лета</h3>
+      <div class="result-grid">
+        <div class="result-cell"><div class="result-cell__label">Ожидаемый</div><div class="result-cell__value">Работающий MVP</div></div>
+        <div class="result-cell"><div class="result-cell__label">Фактический</div><div class="result-cell__value">Только прототип</div></div>
+        <div class="result-cell"><div class="result-cell__label">Самооценка</div><div class="result-cell__value">4 / 10</div></div>
+      </div>
+      <div class="post__foot">
+        <div class="reactions">
+          <button class="reaction"><i data-lucide="heart-crack"></i><span class="reaction__count">5</span></button>
+          <button class="reaction"><i data-lucide="hand-heart"></i><span class="reaction__count">3</span></button>
+        </div>
+      </div>
+    </article>
+
+    <div class="mt-24"><a class="btn btn--link btn--sm" href="index.html">← Все состояния</a></div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

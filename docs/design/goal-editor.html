@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редактор цели</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="goal-editor">
+<header class="header">
+  <div class="container header__inner">
+    <a class="logo" href="feed.html">Капсула времени<span>.</span></a>
+    <nav class="nav">
+      <a class="nav__link is-active" href="my-goals.html"><i data-lucide="target"></i> <span>Мои цели</span></a>
+      <a class="nav__link" href="feed.html"><i data-lucide="layout-list"></i> <span>Лента</span></a>
+      <a class="nav__link" href="profile.html"><i data-lucide="user"></i> <span>Профиль</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container container--narrow">
+    <div class="row row--between">
+      <h1>Цель</h1>
+      <span class="autosave-indicator"><i data-lucide="cloud-check"></i> Сохранено</span>
+    </div>
+
+    <div class="tabs mt-8" style="max-width:240px">
+      <button class="tabs__btn is-active" data-mode="draft"><i data-lucide="file-pen"></i> Черновик</button>
+      <button class="tabs__btn" data-mode="active"><i data-lucide="check-circle"></i> Активен</button>
+    </div>
+
+    <div class="info-banner mt-16 hidden" data-active-info>
+      <i data-lucide="lock"></i>
+      <div>После перевода цели в статус «Активен» редактирование поля «Цель/план» запрещено.</div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="field">
+        <label class="field__label" for="goal-title">Заголовок</label>
+        <input class="input" id="goal-title" data-title data-required data-error="Обязательное поле" value="Пробежать полумарафон">
+        <div class="field__error"></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="goal-plan">Цель / план</label>
+        <textarea class="textarea" id="goal-plan" data-goal-plan data-required data-error="Обязательное поле">Выйти на старт и финишировать без остановки.</textarea>
+        <div class="field__error"></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="goal-path">Путь достижения</label>
+        <textarea class="textarea" id="goal-path" data-required data-error="Обязательное поле">Тренировки 4 раза в неделю, длинная пробежка по выходным.</textarea>
+        <div class="field__error"></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="goal-date">Планируемая дата завершения</label>
+        <input class="input" id="goal-date" type="date" data-required data-error="Обязательное поле" value="2026-12-01">
+        <div class="field__error"></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="goal-expected">Ожидаемый результат</label>
+        <input class="input" id="goal-expected" data-required data-error="Обязательное поле" value="Финишировать без остановок">
+        <div class="field__error"></div>
+      </div>
+      <div class="row row--between mt-16">
+        <button class="btn btn--ghost"><i data-lucide="save"></i> Сохранить</button>
+        <a class="btn btn--primary" href="goal-editor.html?state=active"><i data-lucide="rocket"></i> Запустить</a>
+      </div>
+    </div>
+
+    <div class="mt-24"><a class="btn btn--link btn--sm" href="index.html">← Все состояния</a></div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

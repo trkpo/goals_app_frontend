@@ -1,10 +1,8 @@
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/components';
 import { useAuth } from '../model/useAuth';
 import styles from './SessionUnavailablePage.module.css';
-
 export const SessionUnavailablePage = () => {
   const { retry } = useAuth();
-
   return (
     <section className={styles.page}>
       <div className={styles.card}>

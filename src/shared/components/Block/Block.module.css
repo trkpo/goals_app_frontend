@@ -1,0 +1,26 @@
+.block {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+}
+
+.result {
+  border-color: #cfe9e5;
+  border-left: 3px solid var(--accent);
+  background: #f4faf8;
+}
+
+.title {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.body {
+  color: var(--text);
+  font-size: 13px;
+}

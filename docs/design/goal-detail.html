@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карточка цели</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="goal-detail">
+<header class="header">
+  <div class="container header__inner">
+    <a class="logo" href="feed.html">Капсула времени<span>.</span></a>
+    <nav class="nav">
+      <a class="nav__link" href="my-goals.html"><i data-lucide="target"></i> <span>Мои цели</span></a>
+      <a class="nav__link is-active" href="feed.html"><i data-lucide="layout-list"></i> <span>Лента</span></a>
+      <a class="nav__link" href="profile.html"><i data-lucide="user"></i> <span>Профиль</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container container--narrow">
+
+    <div data-panel="done">
+      <a class="btn btn--link btn--sm" href="feed.html">← Назад</a>
+      <article class="card mt-16">
+        <div class="row" style="gap:8px;margin-bottom:10px;font-size:12px;color:var(--muted)">
+          <span class="avatar avatar--sm avatar-3"></span>
+          <span>Марина К.</span>
+          <span>·</span>
+          <span>создана 5 сентября 2026</span>
+          <span class="badge badge--done" style="margin-left:auto">Завершён</span>
+        </div>
+        <h1>Пробежать полумарафон за 3 месяца</h1>
+
+        <div class="block mt-16"><div class="block__head"><h3 class="block__title">Цель / план</h3></div><p style="margin:0;font-size:13px">Выйти на старт и финишировать без остановки.</p></div>
+        <div class="block mt-8"><div class="block__head"><h3 class="block__title">Путь достижения</h3></div><p style="margin:0;font-size:13px">Тренировки 4 раза в неделю.</p></div>
+        <div class="block mt-8"><div class="block__head"><h3 class="block__title">Ожидаемый результат</h3></div><p style="margin:0;font-size:13px">Финишировать без остановок.</p></div>
+        <div class="block block--result mt-8">
+          <div class="block__head"><h3 class="block__title">Итог</h3><span class="badge badge--success">Сбылось</span></div>
+          <div class="reflection">
+            <div class="reflection__row"><span class="reflection__label">Результат</span><span class="reflection__value">Сбылось</span></div>
+            <div class="reflection__row"><span class="reflection__label">Самооценка</span><span class="reflection__value">9 / 10</span></div>
+            <div class="reflection__row"><span class="reflection__label">Дата итога</span><span class="reflection__value">20 октября 2026</span></div>
+            <div class="reflection__row"><span class="reflection__label">Что произошло</span><span class="reflection__value">Пробежал 12,4 км, темп 5:50.</span></div>
+          </div>
+        </div>
+        <div class="post__foot mt-16">
+          <div class="reactions">
+            <span class="reaction is-static"><i data-lucide="hand-heart"></i><span class="reaction__count">12</span></span>
+            <span class="reaction is-static"><i data-lucide="zap"></i><span class="reaction__count">4</span></span>
+            <span class="reactions-note">Себе реакции ставить нельзя</span>
+          </div>
+          <a class="btn btn--primary btn--sm" href="feed.html"><i data-lucide="send"></i> Опубликовать</a>
+        </div>
+      </article>
+    </div>
+
+    <div data-panel="active" class="hidden">
+      <article class="card">
+        <div class="row" style="gap:8px;margin-bottom:10px;font-size:12px;color:var(--muted)">
+          <span class="avatar avatar--sm avatar-7"></span>
+          <span>Игорь В.</span>
+          <span class="badge badge--active" style="margin-left:auto">Активен</span>
+        </div>
+        <h1>Прочитать 12 книг за год</h1>
+        <div class="warning-banner mt-16">
+          <i data-lucide="ban"></i>
+          <div>Публикация в ленте доступна только для целей со статусом «Завершён». Сначала завершите цель и подведите итог.</div>
+        </div>
+        <button class="btn btn--primary btn--sm" disabled><i data-lucide="send"></i> Опубликовать</button>
+      </article>
+    </div>
+
+    <div data-panel="reflect-success" class="hidden">
+      <h1>Завершить цель</h1>
+      <div class="card mt-16">
+        <div class="field">
+          <div class="field__label" id="reflect-success-result-label">Результат</div>
+          <div class="chip-row" role="group" aria-labelledby="reflect-success-result-label">
+            <button class="chip is-active">Сбылось</button>
+            <button class="chip">Частично сбылось</button>
+            <button class="chip">Не сбылось</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="reflect-success-fact">Что фактически произошло</label>
+          <textarea class="textarea" id="reflect-success-fact">Пробежал 12,4 км, темп 5:50.</textarea>
+          <div class="field__hint">Поле необязательно при «Сбылось».</div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="reflect-success-score">Самооценка (1–10)</label>
+          <input class="input" id="reflect-success-score" type="number" min="1" max="10" value="9" style="max-width:100px">
+        </div>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="my-goals.html">Отмена</a><button class="btn btn--primary btn--sm">Завершить цель</button></div>
+      </div>
+    </div>
+
+    <div data-panel="reflect-partial" class="hidden">
+      <h1>Завершить цель</h1>
+      <div class="card mt-16">
+        <div class="field">
+          <div class="field__label" id="reflect-partial-result-label">Результат</div>
+          <div class="chip-row" role="group" aria-labelledby="reflect-partial-result-label">
+            <button class="chip">Сбылось</button>
+            <button class="chip is-active">Частично сбылось</button>
+            <button class="chip">Не сбылось</button>
+          </div>
+        </div>
+        <div class="field has-error">
+          <label class="field__label" for="reflect-partial-fact">Что фактически произошло</label>
+          <textarea class="textarea" id="reflect-partial-fact" data-reflect-text></textarea>
+          <div class="field__error">Обязательное поле при выборе «Частично сбылось»</div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="reflect-partial-score">Самооценка (1–10)</label>
+          <input class="input" id="reflect-partial-score" type="number" min="1" max="10" value="6" style="max-width:100px">
+        </div>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="my-goals.html">Отмена</a><button class="btn btn--primary btn--sm">Завершить цель</button></div>
+      </div>
+    </div>
+
+    <div data-panel="reflect-fail" class="hidden">
+      <h1>Завершить цель</h1>
+      <div class="card mt-16">
+        <div class="field">
+          <div class="field__label" id="reflect-fail-result-label">Результат</div>
+          <div class="chip-row" role="group" aria-labelledby="reflect-fail-result-label">
+            <button class="chip">Сбылось</button>
+            <button class="chip">Частично сбылось</button>
+            <button class="chip is-active">Не сбылось</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="reflect-fail-fact">Что фактически произошло</label>
+          <textarea class="textarea" id="reflect-fail-fact">Проект не вышел за пределы прототипа.</textarea>
+          <div class="field__hint">Поле обязательно при «Не сбылось».</div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="reflect-fail-score">Самооценка (1–10)</label>
+          <input class="input" id="reflect-fail-score" type="number" min="1" max="10" value="4" style="max-width:100px">
+        </div>
+        <div class="row row--between mt-16"><a class="btn btn--ghost btn--sm" href="my-goals.html">Отмена</a><button class="btn btn--primary btn--sm">Завершить цель</button></div>
+      </div>
+    </div>
+
+    <div class="mt-24"><a class="btn btn--link btn--sm" href="index.html">← Все состояния</a></div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
