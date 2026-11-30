@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/shared/components/Button/Button';
-import { Dialog } from '@/shared/components/Dialog/Dialog';
+import { Button, Dialog } from '@/shared/components';
 import { sessionStore } from '../model/sessionStore';
 import { useSession } from '../model/useSession';
 export const SessionExpiredDialog = () => {

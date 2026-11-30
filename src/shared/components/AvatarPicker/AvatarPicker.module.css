@@ -1,0 +1,35 @@
+.picker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+}
+
+.item {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.selected {
+  border-color: var(--accent);
+}
+
+.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@media (width <= 640px) {
+  .picker {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

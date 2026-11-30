@@ -1,0 +1,39 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.draft {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.active {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.done {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.partial {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.fail {
+  background: var(--error-bg);
+  color: var(--error);
+}

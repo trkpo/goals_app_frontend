@@ -65,5 +65,5 @@ profile.html?state=avatars-off
 
 - `styles.css` содержит дизайн-токены и классы состояний.
 - `src/app/styles/tokens.css` содержит те же цвета, радиусы и шрифты для приложения.
-- `src/shared/ui` содержит React-примитивы: Button, Input, PasswordInput, Textarea, FormField, FormError, Dialog, Spinner.
+- `src/shared/components` содержит React-кит: Button, IconButton, Input, PasswordInput, Textarea, Select, Checkbox, Switch, CodeInput, FormField, FormError, Chip, Badge, Avatar, AvatarPicker, Card, Block, EmptyState, Toast, Banner, Tabs, Toolbar, Stack, Row, SettingsRow, StatGrid, Dialog, Spinner, PageLoader.
 - Поведение экранов и API-интеграция реализуются в задачах #3–#7 и последующих, макеты остаются визуальным ориентиром.

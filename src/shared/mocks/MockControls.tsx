@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Button } from '@/shared/components/Button/Button';
+import { Button } from '@/shared/components';
 import { expireMockAccessToken, expireMockRefreshToken, resetMockDb } from './db';
 import styles from './MockControls.module.css';
 export const MockControls = () => {

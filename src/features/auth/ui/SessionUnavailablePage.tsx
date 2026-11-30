@@ -1,4 +1,4 @@
-import { Button } from '@/shared/components/Button/Button';
+import { Button } from '@/shared/components';
 import { useAuth } from '../model/useAuth';
 import styles from './SessionUnavailablePage.module.css';
 export const SessionUnavailablePage = () => {
