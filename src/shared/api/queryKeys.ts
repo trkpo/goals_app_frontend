@@ -20,3 +20,9 @@ export const feedKeys = {
   all: ['feed'] as const,
   list: (sort: string, result: string) => [...feedKeys.all, 'list', sort, result] as const,
 };
+
+export const notificationsKeys = {
+  all: ['notifications'] as const,
+  settings: ['notifications', 'settings'] as const,
+  list: ['notifications', 'list'] as const,
+};
