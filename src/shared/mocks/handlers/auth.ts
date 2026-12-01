@@ -18,24 +18,7 @@ import {
   type MockUser,
 } from '../db';
 import { getMockScenario } from '../scenarios';
-
-const API = '*/api/v1';
-
-const errorResponse = (
-  status: number,
-  code: string,
-  message: string,
-  field: string | null = null,
-) =>
-  HttpResponse.json(
-    {
-      code,
-      message,
-      field,
-      request_id: 'mock-request-id',
-    },
-    { status },
-  );
+import { API, emailPattern, errorResponse, passwordPattern, readJson } from './utils';
 
 const currentUserResponse = (user: MockUser) => ({
   user_id: user.user_id,
@@ -43,17 +26,6 @@ const currentUserResponse = (user: MockUser) => ({
   email_confirmed: user.email_confirmed,
   created_at: user.created_at,
 });
-
-const readJson = async (request: Request) => {
-  try {
-    return (await request.json()) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-};
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const passwordPattern = /^(?=.*\d)(?=.*[A-Z])[\x21-\x7e]{8,32}$/;
 
 export const authHandlers = [
   http.post(`${API}/identity/auth/login`, async ({ request }) => {
