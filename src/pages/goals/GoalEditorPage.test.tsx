@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sessionStore } from '@/features/auth/model/sessionStore';
+import { server } from '@/shared/mocks/server';
 import { GoalEditorPage } from './GoalEditorPage';
 
 const createTestQueryClient = () =>
@@ -88,6 +90,34 @@ describe('GoalEditorPage', () => {
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     expect(await screen.findByText('Goal detail page')).toBeInTheDocument();
+  });
+
+  it('shows a version conflict message', async () => {
+    server.use(
+      http.patch('*/api/v1/goals/:goalId', () =>
+        HttpResponse.json(
+          {
+            code: 'VERSION_CONFLICT',
+            message: 'Цель изменена в другом месте',
+            field: null,
+            request_id: 'mock-request-id',
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderEditor('/goals/11111111-1111-4111-8111-111111111102/edit');
+
+    const title = await screen.findByLabelText('Название');
+    await user.clear(title);
+    await user.type(title, 'Домашний сервер');
+    await user.click(screen.getByRole('button', { name: 'Сохранить' }));
+
+    expect(
+      await screen.findByText('Цель изменена в другом месте. Загружена актуальная версия.'),
+    ).toBeInTheDocument();
   });
 
   it('publishes a draft goal', async () => {

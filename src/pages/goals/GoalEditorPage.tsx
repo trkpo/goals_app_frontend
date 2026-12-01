@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { useCreateGoal } from '@/features/goals/api/useCreateGoal';
@@ -84,13 +84,23 @@ const normalizeFieldErrors = (fieldErrors: Record<string, string>) => {
   return normalized;
 };
 
-const GoalEditorForm = ({ goal }: { goal?: Goal }) => {
+const GoalEditorForm = ({
+  goal,
+  etag,
+  onConflict,
+}: {
+  goal?: Goal;
+  etag?: string;
+  onConflict: () => void;
+}) => {
   const navigate = useNavigate();
   const createGoal = useCreateGoal();
-  const updateGoal = useUpdateGoal(goal?.goal_id ?? '');
+  const updateGoal = useUpdateGoal(goal?.goal_id ?? '', etag);
   const updateStatus = useUpdateGoalStatus(goal?.goal_id ?? '');
   const updateGoalRef = useRef(updateGoal.mutateAsync);
-  updateGoalRef.current = updateGoal.mutateAsync;
+  useEffect(() => {
+    updateGoalRef.current = updateGoal.mutateAsync;
+  }, [updateGoal.mutateAsync]);
   const [formError, setFormError] = useState<string>();
   const [autosaveState, setAutosaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const readonly = goal?.status === 'active' || goal?.status === 'completed';
@@ -99,47 +109,58 @@ const GoalEditorForm = ({ goal }: { goal?: Goal }) => {
     defaultValues: toFormValues(goal),
     mode: 'onBlur',
   });
+  const { setError, setFocus } = form;
+  const resetRef = useRef(form.reset);
+  useEffect(() => {
+    resetRef.current = form.reset;
+  }, [form.reset]);
+
+  const watchedValues = useWatch({ control: form.control });
+  const isDirty = form.formState.isDirty;
 
   useEffect(() => {
-    if (!goal || goal.status !== 'draft') {
+    if (!goal || goal.status !== 'draft' || !isDirty) {
       return;
     }
 
-    let timer: number | undefined;
-    const subscription = form.watch((values) => {
-      window.clearTimeout(timer);
-      const parsed = goalFormSchema.safeParse(values);
+    const parsed = goalFormSchema.safeParse(watchedValues);
 
-      if (!parsed.success) {
-        return;
-      }
+    if (!parsed.success) {
+      return;
+    }
 
-      timer = window.setTimeout(() => {
-        setAutosaveState('saving');
+    const timer = window.setTimeout(() => {
+      setAutosaveState('saving');
 
-        void (async () => {
-          try {
-            await updateGoalRef.current(toPayload(parsed.data));
-            setAutosaveState('saved');
-          } catch {
-            setAutosaveState('error');
-          }
-        })();
-      }, 800);
-    });
+      void (async () => {
+        try {
+          await updateGoalRef.current(toPayload(parsed.data));
+          resetRef.current(parsed.data);
+          setAutosaveState('saved');
+        } catch {
+          setAutosaveState('error');
+        }
+      })();
+    }, 800);
 
     return () => {
-      subscription.unsubscribe();
       window.clearTimeout(timer);
     };
-  }, [form, goal]);
+  }, [goal, isDirty, watchedValues]);
 
   const handleFailure = (error: unknown) => {
     const failure = toApiFailure(error);
+
+    if (failure.code === 'VERSION_CONFLICT') {
+      setFormError('Цель изменена в другом месте. Загружена актуальная версия.');
+      onConflict();
+      return;
+    }
+
     const fieldErrors = normalizeFieldErrors(getFieldErrors(failure));
 
     if (Object.keys(fieldErrors).length > 0) {
-      applyServerErrors(form.setError, form.setFocus, fieldErrors);
+      applyServerErrors(setError, setFocus, fieldErrors);
       return;
     }
 
@@ -342,6 +363,7 @@ const GoalEditorForm = ({ goal }: { goal?: Goal }) => {
 export const GoalEditorPage = () => {
   const { goalId } = useParams();
   const goalQuery = useGoal(goalId);
+  const data = goalQuery.data;
 
   if (goalId && goalQuery.isLoading) {
     return <PageLoader />;
@@ -351,9 +373,18 @@ export const GoalEditorPage = () => {
     return <FormError message={toApiFailure(goalQuery.error).message} />;
   }
 
-  if (goalId && !goalQuery.data) {
+  if (goalId && !data) {
     return <FormError message="Цель не найдена" />;
   }
 
-  return <GoalEditorForm key={goalQuery.data?.goal_id ?? 'new'} goal={goalQuery.data} />;
+  return (
+    <GoalEditorForm
+      key={data?.goal.goal_id ?? 'new'}
+      goal={data?.goal}
+      etag={data?.etag ?? undefined}
+      onConflict={() => {
+        void goalQuery.refetch();
+      }}
+    />
+  );
 };

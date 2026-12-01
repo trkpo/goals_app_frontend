@@ -122,9 +122,19 @@ const cloneGoal = (goal: MockGoal): MockGoal => ({
 });
 
 let goals: MockGoal[] = MOCK_GOALS.map(cloneGoal);
+let versions = new Map<string, number>();
 
 export const resetMockGoals = () => {
   goals = MOCK_GOALS.map(cloneGoal);
+  versions = new Map();
+};
+
+export const getMockGoalEtag = (goalId: string) => `"goal-${goalId}-${versions.get(goalId) ?? 1}"`;
+
+export const bumpMockGoalVersion = (goalId: string) => {
+  const version = (versions.get(goalId) ?? 1) + 1;
+  versions.set(goalId, version);
+  return version;
 };
 
 export const getMockGoals = () => goals;
