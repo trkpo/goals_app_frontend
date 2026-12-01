@@ -6,6 +6,7 @@ import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { ProfilePage } from '@/pages/profile/ProfilePage';
+import { PublicProfilePage } from '@/pages/profile/PublicProfilePage';
 import { RecoveryPage } from '@/pages/recovery/RecoveryPage';
 import { RegisterPage } from '@/pages/register/RegisterPage';
 import { VerifyEmailPage } from '@/pages/verify-email/VerifyEmailPage';
@@ -83,6 +84,10 @@ export const appRoutes: RouteObject[] = [
               {
                 path: 'profile',
                 element: <ProfilePage />,
+              },
+              {
+                path: 'users/:userId',
+                element: <PublicProfilePage />,
               },
               {
                 path: 'reminders',
