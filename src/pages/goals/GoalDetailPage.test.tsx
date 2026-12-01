@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sessionStore } from '@/features/auth/model/sessionStore';
+import { server } from '@/shared/mocks/server';
 import { GoalDetailPage } from './GoalDetailPage';
 
 const createTestQueryClient = () =>
@@ -70,6 +72,31 @@ describe('GoalDetailPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Завершить' }));
 
     expect(await screen.findByText('Опишите, что получилось')).toBeInTheDocument();
+  });
+
+  it('maps reflection field errors from the server', async () => {
+    server.use(
+      http.patch('*/api/v1/goals/:goalId/status', () =>
+        HttpResponse.json(
+          {
+            code: 'INVALID_SCORE',
+            message: 'Оценка от 1 до 10',
+            field: 'reflection.self_score',
+            request_id: 'mock-request-id',
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderDetail('11111111-1111-4111-8111-111111111101');
+
+    await user.click(await screen.findByRole('button', { name: 'Завершить цель' }));
+    const dialog = screen.getByRole('dialog', { name: 'Завершить цель' });
+    await user.click(within(dialog).getByRole('button', { name: 'Завершить' }));
+
+    expect(await screen.findByText('Оценка от 1 до 10')).toBeInTheDocument();
   });
 
   it('activates a draft goal', async () => {
