@@ -3,8 +3,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
 import { createQueryClient } from '@/shared/api/queryClient';
 import { confirmMockEmail, registerMockUser } from '@/shared/mocks/db';
+import { server } from '@/shared/mocks/server';
 import { LoginPage } from './LoginPage';
 
 const renderLoginPage = () =>
@@ -84,5 +86,31 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Войти' }));
 
     expect(await screen.findByText('Goals page')).toBeInTheDocument();
+  });
+
+  it('shows a cooldown on 429', async () => {
+    server.use(
+      http.post('*/api/v1/identity/auth/login', () =>
+        HttpResponse.json(
+          {
+            code: 'TOO_MANY_REQUESTS',
+            message: 'Слишком много попыток',
+            field: null,
+            request_id: 'mock-request-id',
+          },
+          { status: 429, headers: { 'Retry-After': '30' } },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderLoginPage();
+
+    await user.type(screen.getByLabelText('E-mail'), 'user@example.com');
+    await user.type(screen.getByLabelText('Пароль'), 'Secret123');
+    await user.click(screen.getByRole('button', { name: 'Войти' }));
+
+    expect(await screen.findByText('Повторите через 0:30')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Войти' })).toBeDisabled();
   });
 });
