@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import ReactMarkdown from 'react-markdown';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { useDeleteGoal } from '@/features/goals/api/useDeleteGoal';
@@ -363,7 +364,9 @@ const DetailContent = ({ goal }: { goal: Goal }) => {
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Путь к цели</h2>
-          <p className={styles.text}>{goal.path_text}</p>
+          <div className={styles.markdown}>
+            <ReactMarkdown skipHtml>{goal.path_text}</ReactMarkdown>
+          </div>
         </section>
 
         <section className={styles.section}>
