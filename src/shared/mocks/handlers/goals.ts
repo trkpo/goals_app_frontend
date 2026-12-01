@@ -1,10 +1,12 @@
 import { http, HttpResponse } from 'msw';
 import {
   activateMockGoal,
+  bumpMockGoalVersion,
   completeMockGoal,
   createMockGoal,
   deleteMockGoal,
   findMockGoal,
+  getMockGoalEtag,
   getMockGoals,
   setMockGoalPublication,
   toGoalListItem,
@@ -149,7 +151,9 @@ export const goalHandlers = [
       return notFound();
     }
 
-    return HttpResponse.json(goal);
+    return HttpResponse.json(goal, {
+      headers: { ETag: getMockGoalEtag(goal.goal_id) },
+    });
   }),
   http.patch(`${API}/goals/:goalId`, async ({ request, params }) => {
     const scenario = getMockScenario();
@@ -176,6 +180,12 @@ export const goalHandlers = [
 
     if (!body) {
       return errorResponse(400, 'REQUIRED_FIELD', 'Заполните поле');
+    }
+
+    const ifMatch = request.headers.get('If-Match');
+
+    if (ifMatch && ifMatch !== getMockGoalEtag(goalId)) {
+      return errorResponse(409, 'VERSION_CONFLICT', 'Цель изменена в другом месте');
     }
 
     const patch: Record<string, string> = {};
@@ -215,7 +225,12 @@ export const goalHandlers = [
       patch.planned_end_at = body.planned_end_at;
     }
 
-    return HttpResponse.json(updateMockGoal(goalId, patch));
+    const updated = updateMockGoal(goalId, patch);
+    bumpMockGoalVersion(goalId);
+
+    return HttpResponse.json(updated, {
+      headers: { ETag: getMockGoalEtag(goalId) },
+    });
   }),
   http.patch(`${API}/goals/:goalId/status`, async ({ request, params }) => {
     const scenario = getMockScenario();

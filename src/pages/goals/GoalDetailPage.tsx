@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
@@ -155,7 +155,7 @@ const ReflectionDialog = ({
     },
     mode: 'onBlur',
   });
-  const result = form.watch('result');
+  const result = useWatch({ control: form.control, name: 'result' });
 
   const submit = form.handleSubmit(async (values) => {
     setFormError(undefined);
@@ -426,5 +426,5 @@ export const GoalDetailPage = () => {
     return <FormError message="Цель не найдена" />;
   }
 
-  return <DetailContent key={goalQuery.data.goal_id} goal={goalQuery.data} />;
+  return <DetailContent key={goalQuery.data.goal.goal_id} goal={goalQuery.data.goal} />;
 };

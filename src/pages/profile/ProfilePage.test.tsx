@@ -122,6 +122,30 @@ describe('ProfilePage', () => {
     expect(await screen.findByText('Reminders page')).toBeInTheDocument();
   });
 
+  it('shows a cooldown when profile saving is rate limited', async () => {
+    server.use(
+      http.patch('*/api/v1/profiles/me', () =>
+        HttpResponse.json(
+          {
+            code: 'TOO_MANY_REQUESTS',
+            message: 'Слишком много запросов',
+            field: null,
+            request_id: 'mock-request-id',
+          },
+          { status: 429, headers: { 'Retry-After': '20' } },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole('button', { name: 'Сохранить' }));
+
+    expect(await screen.findByText('Повторите через 0:20')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled();
+  });
+
   it('keeps the profile usable when avatars are unavailable', async () => {
     server.use(
       http.get('*/api/v1/profiles/avatars', () =>

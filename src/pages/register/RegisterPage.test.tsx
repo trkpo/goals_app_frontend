@@ -3,7 +3,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
 import { createQueryClient } from '@/shared/api/queryClient';
+import { server } from '@/shared/mocks/server';
 import { RegisterPage } from './RegisterPage';
 
 const renderRegisterPage = () =>
@@ -51,5 +53,31 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('button', { name: 'Создать аккаунт' }));
 
     expect(await screen.findByText('Verify email page')).toBeInTheDocument();
+  });
+
+  it('shows a cooldown on 429', async () => {
+    server.use(
+      http.post('*/api/v1/identity/auth/register', () =>
+        HttpResponse.json(
+          {
+            code: 'TOO_MANY_REQUESTS',
+            message: 'Слишком много попыток',
+            field: null,
+            request_id: 'mock-request-id',
+          },
+          { status: 429, headers: { 'Retry-After': '45' } },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderRegisterPage();
+
+    await user.type(screen.getByLabelText('E-mail'), 'new@example.com');
+    await user.type(screen.getByLabelText('Пароль'), 'Secret123');
+    await user.click(screen.getByRole('button', { name: 'Создать аккаунт' }));
+
+    expect(await screen.findByText('Повторите через 0:45')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Создать аккаунт' })).toBeDisabled();
   });
 });

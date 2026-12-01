@@ -12,6 +12,7 @@ import { Input } from '@/shared/components/Input/Input';
 import { PasswordInput } from '@/shared/components/PasswordInput/PasswordInput';
 import { applyServerErrors } from '@/shared/forms/applyServerErrors';
 import { emailSchema, passwordSchema } from '@/shared/forms/schemas';
+import { formatCooldown, useRetryCooldown } from '@/shared/lib/useRetryCooldown';
 import styles from '../AuthPage.module.css';
 
 const registerSchema = z.object({
@@ -24,6 +25,7 @@ type RegisterValues = z.infer<typeof registerSchema>;
 export const RegisterPage = () => {
   const navigate = useNavigate();
   const registerUser = useRegister();
+  const cooldown = useRetryCooldown();
   const [formError, setFormError] = useState<string>();
   const {
     register,
@@ -57,6 +59,7 @@ export const RegisterPage = () => {
       }
 
       setFormError(failure.message);
+      cooldown.start(failure.retryAfter);
     }
   });
 
@@ -100,10 +103,14 @@ export const RegisterPage = () => {
         <Button
           className={styles.submit}
           type="submit"
+          disabled={cooldown.isBlocked}
           isLoading={isSubmitting || registerUser.isPending}
         >
           Создать аккаунт
         </Button>
+        {cooldown.isBlocked ? (
+          <p className={styles.footer}>Повторите через {formatCooldown(cooldown.secondsLeft)}</p>
+        ) : null}
       </form>
       <div className={styles.footer}>
         Уже есть аккаунт? <Link to="/login">Войти</Link>

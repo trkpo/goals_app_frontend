@@ -34,6 +34,7 @@ import {
   StatGrid,
 } from '@/shared/components';
 import { applyServerErrors } from '@/shared/forms/applyServerErrors';
+import { formatCooldown, useRetryCooldown } from '@/shared/lib/useRetryCooldown';
 import {
   emailSchema,
   NICKNAME_MESSAGE,
@@ -359,6 +360,7 @@ interface ProfileEditorProps {
 
 const ProfileEditor = ({ profile, avatars, avatarsUnavailable }: ProfileEditorProps) => {
   const updateProfile = useUpdateProfile();
+  const cooldown = useRetryCooldown();
   const [selectedAvatar, setSelectedAvatar] = useState(() => avatarNumber(profile.avatar_id));
   const [success, setSuccess] = useState<string>();
   const [formError, setFormError] = useState<string>();
@@ -396,6 +398,7 @@ const ProfileEditor = ({ profile, avatars, avatarsUnavailable }: ProfileEditorPr
       }
 
       setFormError(failure.message);
+      cooldown.start(failure.retryAfter);
     }
   });
 
@@ -440,9 +443,12 @@ const ProfileEditor = ({ profile, avatars, avatarsUnavailable }: ProfileEditorPr
             disabled={avatarsUnavailable || updateProfile.isPending}
           />
         </div>
-        <Button type="submit" isLoading={updateProfile.isPending}>
+        <Button type="submit" disabled={cooldown.isBlocked} isLoading={updateProfile.isPending}>
           Сохранить
         </Button>
+        {cooldown.isBlocked ? (
+          <p className={styles.muted}>Повторите через {formatCooldown(cooldown.secondsLeft)}</p>
+        ) : null}
       </form>
     </Card>
   );

@@ -12,6 +12,7 @@ import { FormError } from '@/shared/components/FormError/FormError';
 import { FormField } from '@/shared/components/FormField/FormField';
 import { Input } from '@/shared/components/Input/Input';
 import { PasswordInput } from '@/shared/components/PasswordInput/PasswordInput';
+import { formatCooldown, useRetryCooldown } from '@/shared/lib/useRetryCooldown';
 import styles from '../AuthPage.module.css';
 
 const loginSchema = z.object({
@@ -24,6 +25,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 export const LoginPage = () => {
   const navigate = useNavigate();
   const login = useLogin();
+  const cooldown = useRetryCooldown();
   const [formError, setFormError] = useState<string>();
   const {
     register,
@@ -57,6 +59,7 @@ export const LoginPage = () => {
       }
 
       setFormError(failure.message);
+      cooldown.start(failure.retryAfter);
     }
   });
 
@@ -90,11 +93,14 @@ export const LoginPage = () => {
         <Button
           className={styles.submit}
           type="submit"
-          disabled={isSubmitDisabled}
+          disabled={isSubmitDisabled || cooldown.isBlocked}
           isLoading={isSubmitting || login.isPending}
         >
           Войти
         </Button>
+        {cooldown.isBlocked ? (
+          <p className={styles.footer}>Повторите через {formatCooldown(cooldown.secondsLeft)}</p>
+        ) : null}
       </form>
       <div className={styles.footer}>
         <Link to="/recovery">Забыли пароль?</Link>

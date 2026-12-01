@@ -11,24 +11,30 @@ export interface UpdateGoalInput {
   planned_end_at?: string;
 }
 
-export const useUpdateGoal = (goalId: string) => {
+export const useUpdateGoal = (goalId: string, etag?: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (input: UpdateGoalInput) => {
       try {
-        return unwrap(
-          await api.PATCH('/api/v1/goals/{goal_id}', {
-            params: { path: { goal_id: goalId } },
-            body: input,
-          }),
-        );
+        const result = await api.PATCH('/api/v1/goals/{goal_id}', {
+          params: {
+            path: { goal_id: goalId },
+            header: etag ? { 'If-Match': etag } : undefined,
+          },
+          body: input,
+        });
+
+        return {
+          goal: unwrap(result),
+          etag: result.response.headers.get('ETag'),
+        };
       } catch (error) {
         throw toApiFailure(error);
       }
     },
-    onSuccess: (goal) => {
-      queryClient.setQueryData(goalsKeys.detail(goalId), goal);
+    onSuccess: (data) => {
+      queryClient.setQueryData(goalsKeys.detail(goalId), data);
       void queryClient.invalidateQueries({ queryKey: goalsKeys.all });
     },
   });
