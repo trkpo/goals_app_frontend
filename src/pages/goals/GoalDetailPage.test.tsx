@@ -42,6 +42,8 @@ describe('GoalDetailPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Активен')).toBeInTheDocument();
     expect(screen.getByText('Свободный разговор на бытовые темы.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'План' })).toBeInTheDocument();
+    expect(screen.getByText('Заниматься 3 раза в неделю.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Завершить цель' })).toBeInTheDocument();
   });
 
