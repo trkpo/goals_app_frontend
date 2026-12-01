@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import type { components } from '@/shared/api/schema';
 import {
   deleteMockAccount,
   getMockProfile,
@@ -12,6 +13,42 @@ import {
 } from '../db';
 import { getMockScenario } from '../scenarios';
 import { API, emailPattern, errorResponse, passwordPattern, readJson } from './utils';
+
+type PublicProfile = components['schemas']['PublicProfile'];
+
+const PUBLIC_PROFILES: PublicProfile[] = [
+  {
+    user_id: '22222222-2222-4222-8222-222222222201',
+    nickname: 'Анна Петрова',
+    avatar_id: 'avatar_07',
+    registered_at: '2026-01-18T12:00:00Z',
+    stats: {
+      goals_created: 15,
+      results_published: 6,
+    },
+  },
+  {
+    user_id: '33333333-3333-4333-8333-333333333301',
+    nickname: 'Новый Пользователь',
+    avatar_id: 'avatar_05',
+    registered_at: '2026-10-10T09:30:00Z',
+    stats: {
+      goals_created: 0,
+      results_published: 0,
+    },
+  },
+];
+
+const toPublicProfile = (profile: ReturnType<typeof getMockProfile>): PublicProfile => ({
+  user_id: profile.user_id,
+  nickname: profile.nickname,
+  avatar_id: profile.avatar_id,
+  registered_at: profile.registered_at,
+  stats: {
+    goals_created: profile.stats.goals_created,
+    results_published: profile.stats.results_published,
+  },
+});
 
 const avatars = Array.from({ length: 16 }, (_, index) => {
   const avatarId = `avatar_${String(index + 1).padStart(2, '0')}`;
@@ -200,5 +237,35 @@ export const profileHandlers = [
     }
 
     return HttpResponse.json({ items: avatars });
+  }),
+  http.get(`${API}/profiles/:userId`, ({ request, params }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    if (!hasAccess(request)) {
+      return unauthorized();
+    }
+
+    const userId = String(params.userId);
+    const ownProfile = getMockProfile();
+
+    if (userId === ownProfile.user_id) {
+      return HttpResponse.json(toPublicProfile(ownProfile));
+    }
+
+    const profile = PUBLIC_PROFILES.find((item) => item.user_id === userId);
+
+    if (!profile) {
+      return errorResponse(404, 'PROFILE_NOT_FOUND', 'Профиль не найден');
+    }
+
+    return HttpResponse.json(profile);
   }),
 ];

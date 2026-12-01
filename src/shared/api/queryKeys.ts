@@ -7,6 +7,7 @@ export const profileKeys = {
   all: ['profile'] as const,
   me: ['profile', 'me'] as const,
   avatars: ['profile', 'avatars'] as const,
+  public: (userId: string) => ['profile', 'public', userId] as const,
 };
 
 export const goalsKeys = {
