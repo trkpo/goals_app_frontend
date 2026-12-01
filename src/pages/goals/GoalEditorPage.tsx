@@ -91,7 +91,7 @@ const GoalEditorForm = ({
 }: {
   goal?: Goal;
   etag?: string;
-  onConflict: () => void;
+  onConflict: () => Promise<Goal | undefined>;
 }) => {
   const navigate = useNavigate();
   const createGoal = useCreateGoal();
@@ -114,6 +114,10 @@ const GoalEditorForm = ({
   useEffect(() => {
     resetRef.current = form.reset;
   }, [form.reset]);
+  const onConflictRef = useRef(onConflict);
+  useEffect(() => {
+    onConflictRef.current = onConflict;
+  }, [onConflict]);
 
   const watchedValues = useWatch({ control: form.control });
   const isDirty = form.formState.isDirty;
@@ -137,7 +141,18 @@ const GoalEditorForm = ({
           await updateGoalRef.current(toPayload(parsed.data));
           resetRef.current(parsed.data);
           setAutosaveState('saved');
-        } catch {
+        } catch (error) {
+          const failure = toApiFailure(error);
+
+          if (failure.code === 'VERSION_CONFLICT') {
+            setFormError('Цель изменена в другом месте. Загружена актуальная версия.');
+            const latest = await onConflictRef.current();
+            if (latest) {
+              resetRef.current(toFormValues(latest));
+            }
+            return;
+          }
+
           setAutosaveState('error');
         }
       })();
@@ -148,12 +163,15 @@ const GoalEditorForm = ({
     };
   }, [goal, isDirty, watchedValues]);
 
-  const handleFailure = (error: unknown) => {
+  const handleFailure = async (error: unknown) => {
     const failure = toApiFailure(error);
 
     if (failure.code === 'VERSION_CONFLICT') {
       setFormError('Цель изменена в другом месте. Загружена актуальная версия.');
-      onConflict();
+      const latest = await onConflictRef.current();
+      if (latest) {
+        resetRef.current(toFormValues(latest));
+      }
       return;
     }
 
@@ -174,6 +192,11 @@ const GoalEditorForm = ({
       try {
         if (goal) {
           await updateGoal.mutateAsync(toPayload(values));
+
+          if (publish) {
+            await updateStatus.mutateAsync({ status: 'active' });
+          }
+
           void navigate(`/goals/${goal.goal_id}`);
           return;
         }
@@ -184,25 +207,9 @@ const GoalEditorForm = ({
         });
         void navigate(`/goals/${created.goal_id}`);
       } catch (error) {
-        handleFailure(error);
+        await handleFailure(error);
       }
     });
-
-  const publishDraft = form.handleSubmit(async (values) => {
-    if (!goal) {
-      return;
-    }
-
-    setFormError(undefined);
-
-    try {
-      await updateGoal.mutateAsync(toPayload(values));
-      await updateStatus.mutateAsync({ status: 'active' });
-      void navigate(`/goals/${goal.goal_id}`);
-    } catch (error) {
-      handleFailure(error);
-    }
-  });
 
   const title = goal ? 'Редактирование цели' : 'Новая цель';
 
@@ -336,7 +343,7 @@ const GoalEditorForm = ({
                   <Button
                     isLoading={updateStatus.isPending || updateGoal.isPending}
                     onClick={() => {
-                      void publishDraft();
+                      void save(true)();
                     }}
                   >
                     Опубликовать
@@ -382,9 +389,7 @@ export const GoalEditorPage = () => {
       key={data?.goal.goal_id ?? 'new'}
       goal={data?.goal}
       etag={data?.etag ?? undefined}
-      onConflict={() => {
-        void goalQuery.refetch();
-      }}
+      onConflict={async () => (await goalQuery.refetch()).data?.goal}
     />
   );
 };

@@ -120,6 +120,37 @@ describe('GoalEditorPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('handles a version conflict during autosave', async () => {
+    server.use(
+      http.patch('*/api/v1/goals/:goalId', () =>
+        HttpResponse.json(
+          {
+            code: 'VERSION_CONFLICT',
+            message: 'Цель изменена в другом месте',
+            field: null,
+            request_id: 'mock-request-id',
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderEditor('/goals/11111111-1111-4111-8111-111111111102/edit');
+
+    const title = await screen.findByLabelText('Название');
+    await user.clear(title);
+    await user.type(title, 'Домашний сервер');
+
+    expect(
+      await screen.findByText(
+        'Цель изменена в другом месте. Загружена актуальная версия.',
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('publishes a draft goal', async () => {
     const user = userEvent.setup();
     renderEditor('/goals/11111111-1111-4111-8111-111111111102/edit');
