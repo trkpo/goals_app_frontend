@@ -8,3 +8,8 @@ export const profileKeys = {
   me: ['profile', 'me'] as const,
   avatars: ['profile', 'avatars'] as const,
 };
+
+export const goalsKeys = {
+  all: ['goals'] as const,
+  list: (status: string, sort: string) => [...goalsKeys.all, 'list', status, sort] as const,
+};
