@@ -3,6 +3,7 @@ import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { RegisterPage } from '@/pages/register/RegisterPage';
+import { VerifyEmailPage } from '@/pages/verify-email/VerifyEmailPage';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { RootLayout } from './layouts/RootLayout';
@@ -33,12 +34,7 @@ export const appRoutes: RouteObject[] = [
               },
               {
                 path: 'verify-email',
-                element: (
-                  <PlaceholderPage
-                    title="Подтверждение e-mail"
-                    description="Экран подтверждения e-mail будет реализован в задаче #4."
-                  />
-                ),
+                element: <VerifyEmailPage />,
               },
               {
                 path: 'recovery',
