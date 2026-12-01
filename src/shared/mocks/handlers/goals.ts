@@ -11,7 +11,7 @@ import {
   updateMockGoal,
 } from '../goalsDb';
 import { addMockPublication } from '../feedDb';
-import { getMockUser, hasValidMockAccessToken } from '../db';
+import { getMockProfile, hasValidMockAccessToken } from '../db';
 import { getMockScenario } from '../scenarios';
 import { API, errorResponse, readJson } from './utils';
 
@@ -289,11 +289,12 @@ export const goalHandlers = [
     });
 
     if (reflection.publish_to_feed === true && updated) {
-      const publication = addMockPublication(
-        goalId,
-        getMockUser().user_id,
-        updated.expected_result,
-      );
+      const profile = getMockProfile();
+      const publication = addMockPublication(updated, {
+        user_id: profile.user_id,
+        nickname: profile.nickname,
+        avatar_id: profile.avatar_id,
+      });
       setMockGoalPublication(goalId, publication.publication_id);
     }
 

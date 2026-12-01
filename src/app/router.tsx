@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import { FeedPage } from '@/pages/feed/FeedPage';
 import { GoalsPage } from '@/pages/goals/GoalsPage';
 import { GoalDetailPage } from '@/pages/goals/GoalDetailPage';
 import { GoalEditorPage } from '@/pages/goals/GoalEditorPage';
@@ -55,12 +56,7 @@ export const appRoutes: RouteObject[] = [
         children: [
           {
             path: 'feed',
-            element: (
-              <PlaceholderPage
-                title="Лента"
-                description="Лента публикаций будет реализована в отдельной задаче."
-              />
-            ),
+            element: <FeedPage />,
           },
           {
             element: <RequireAuth />,
