@@ -4,7 +4,7 @@ import {
   clearMockSession,
   getMockUser,
   hasValidMockAccessToken,
-  isMockEmailTaken,
+  registerMockUser,
   rotateMockSession,
   startMockSession,
   type MockUser,
@@ -45,7 +45,7 @@ const readJson = async (request: Request) => {
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const passwordPattern = /^(?=.*\d)(?=.*[A-Z])[\x20-\x7e]{8,32}$/;
+const passwordPattern = /^(?=.*\d)(?=.*[A-Z])[\x21-\x7e]{8,32}$/;
 
 export const authHandlers = [
   http.post(`${API}/identity/auth/login`, async ({ request }) => {
@@ -67,15 +67,15 @@ export const authHandlers = [
 
     const result = authenticateMockUser(body.email, body.password);
 
-    if (result === 'unknown') {
+    if (result.status === 'unknown') {
       return errorResponse(401, 'USER_NOT_FOUND', 'Пользователь с таким e-mail не найден', 'email');
     }
 
-    if (result === 'invalid-password') {
+    if (result.status === 'invalid-password') {
       return errorResponse(401, 'INVALID_PASSWORD', 'Неверный пароль', 'password');
     }
 
-    startMockSession();
+    startMockSession(result.user);
     const user = getMockUser();
 
     return HttpResponse.json({
@@ -115,15 +115,17 @@ export const authHandlers = [
       );
     }
 
-    if (isMockEmailTaken(body.email)) {
+    const user = registerMockUser(body.email, body.password);
+
+    if (!user) {
       return errorResponse(409, 'EMAIL_TAKEN', 'Этот e-mail уже зарегистрирован', 'email');
     }
 
     return HttpResponse.json(
       {
-        user_id: crypto.randomUUID(),
-        email: body.email,
-        created_at: new Date().toISOString(),
+        user_id: user.user_id,
+        email: user.email,
+        created_at: user.created_at,
         email_confirmation_sent: true,
         email_confirmation_expires_in: 600,
       },
