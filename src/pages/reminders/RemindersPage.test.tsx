@@ -71,7 +71,8 @@ describe('RemindersPage', () => {
     });
     await user.click(toggle);
 
-    expect(await screen.findByText('Напоминание отключено')).toBeInTheDocument();
+    expect((await screen.findAllByText('Напоминание отключено')).length).toBeGreaterThanOrEqual(2);
+    expect(toggle).not.toBeChecked();
     expect(
       screen.getByRole('spinbutton', {
         name: 'Напомнить через дней для Выучить испанский до уровня B1',
@@ -91,6 +92,50 @@ describe('RemindersPage', () => {
     await user.tab();
 
     expect((await screen.findAllByText(/26 сентября/)).length).toBeGreaterThan(0);
+  });
+
+  it('loads saved reminder state from notifications', async () => {
+    renderReminders();
+
+    const savedDays = await screen.findByRole('spinbutton', {
+      name: 'Напомнить через дней для Прочитать 12 книг за год',
+    });
+    expect(savedDays).toHaveValue(14);
+
+    const disabled = screen.getByRole('checkbox', {
+      name: 'Напоминание для Научиться готовить пасту',
+    });
+    expect(disabled).not.toBeChecked();
+  });
+
+  it('does not save an invalid reminder interval', async () => {
+    let requested = false;
+    server.use(
+      http.put('*/api/v1/notifications/activity', () => {
+        requested = true;
+        return HttpResponse.json(
+          {
+            goal_id: '11111111-1111-4111-8111-111111111101',
+            enabled: true,
+            remind_after_days: 7,
+          },
+          { status: 200 },
+        );
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderReminders();
+
+    const days = await screen.findByRole('spinbutton', {
+      name: 'Напомнить через дней для Выучить испанский до уровня B1',
+    });
+    await user.clear(days);
+    await user.type(days, '0');
+    await user.tab();
+
+    expect(await screen.findByText('Интервал должен быть от 1 до 365 дней')).toBeInTheDocument();
+    expect(requested).toBe(false);
   });
 
   it('shows an empty state without active goals', async () => {
