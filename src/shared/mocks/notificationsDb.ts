@@ -20,16 +20,9 @@ const MOCK_NOTIFICATIONS: Notification[] = [
   {
     notification_id: '77777777-7777-4777-8777-777777777702',
     goal_id: '11111111-1111-4111-8111-111111111104',
-    scheduled_at: '2026-01-17T10:00:00Z',
-    delivered_at: '2026-01-17T10:00:05Z',
+    scheduled_at: '2026-01-24T10:00:00Z',
+    delivered_at: '2026-01-24T10:00:05Z',
     email_status: 'failed',
-  },
-  {
-    notification_id: '77777777-7777-4777-8777-777777777703',
-    goal_id: '11111111-1111-4111-8111-111111111108',
-    scheduled_at: '2026-08-12T18:00:00Z',
-    delivered_at: null,
-    email_status: 'not_requested',
   },
 ];
 

@@ -5,6 +5,7 @@ import { useNotifications } from '@/features/notifications/api/useNotifications'
 import { useSetNotificationActivity } from '@/features/notifications/api/useSetNotificationActivity';
 import { useUpdateNotificationSettings } from '@/features/notifications/api/useUpdateNotificationSettings';
 import { toApiFailure } from '@/shared/api/errors';
+import type { components } from '@/shared/api/schema';
 import {
   Badge,
   Banner,
@@ -19,13 +20,40 @@ import {
 } from '@/shared/components';
 import styles from './RemindersPage.module.css';
 
+type GoalListItem = components['schemas']['GoalListItem'];
+type Notification = components['schemas']['Notification'];
+
 const ACTIVE_FILTER: GoalStatusFilter = 'active';
 const DEFAULT_SORT: GoalsSort = 'created_desc';
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface ReminderState {
   enabled: boolean;
   days: number;
 }
+
+const isValidDays = (days: number) => Number.isInteger(days) && days >= 1 && days <= 365;
+
+const deriveReminder = (
+  goal: GoalListItem,
+  notifications: Notification[],
+  defaultDays: number,
+): ReminderState => {
+  const notification = notifications.find((item) => item.goal_id === goal.goal_id);
+
+  if (!notification) {
+    return { enabled: false, days: defaultDays };
+  }
+
+  const days = Math.round(
+    (new Date(notification.scheduled_at).getTime() - new Date(goal.created_at).getTime()) / DAY_MS,
+  );
+
+  return {
+    enabled: true,
+    days: isValidDays(days) ? days : defaultDays,
+  };
+};
 
 const formatDate = (value: string | Date) =>
   new Intl.DateTimeFormat('ru-RU', {
@@ -58,8 +86,9 @@ export const RemindersPage = () => {
   const updateSettings = useUpdateNotificationSettings();
   const setActivity = useSetNotificationActivity();
   const goals = useGoals({ status: ACTIVE_FILTER, sort: DEFAULT_SORT });
-  const [reminders, setReminders] = useState<Record<string, ReminderState>>({});
+  const [overrides, setOverrides] = useState<Record<string, ReminderState>>({});
   const [error, setError] = useState<string>();
+  const [intervalError, setIntervalError] = useState<string>();
 
   const activeGoals = useMemo(
     () => goals.data?.pages.flatMap((page) => page.items) ?? [],
@@ -69,6 +98,10 @@ export const RemindersPage = () => {
   const notifications = notificationsQuery.data?.items ?? [];
   const hasEmailError = notifications.some((item) => item.email_status === 'failed');
   const goalTitles = new Map(activeGoals.map((goal) => [goal.goal_id, goal.title]));
+  const defaultDays = settingsQuery.data?.default_remind_after_days ?? 7;
+
+  const reminderFor = (goal: GoalListItem) =>
+    overrides[goal.goal_id] ?? deriveReminder(goal, notifications, defaultDays);
 
   const saveReminder = async (goalId: string, next: ReminderState) => {
     setError(undefined);
@@ -84,22 +117,23 @@ export const RemindersPage = () => {
     }
   };
 
-  const toggleReminder = (goalId: string, enabled: boolean) => {
-    const current = reminders[goalId] ?? {
-      enabled: true,
-      days: settingsQuery.data?.default_remind_after_days ?? 7,
-    };
+  const toggleReminder = (goal: GoalListItem, enabled: boolean) => {
+    const current = reminderFor(goal);
     const next = { ...current, enabled };
-    setReminders((state) => ({ ...state, [goalId]: next }));
-    void saveReminder(goalId, next);
+    setOverrides((state) => ({ ...state, [goal.goal_id]: next }));
+
+    if (enabled && !isValidDays(next.days)) {
+      setIntervalError('Интервал должен быть от 1 до 365 дней');
+      return;
+    }
+
+    setIntervalError(undefined);
+    void saveReminder(goal.goal_id, next);
   };
 
-  const changeDays = (goalId: string, days: number) => {
-    const current = reminders[goalId] ?? {
-      enabled: true,
-      days: settingsQuery.data?.default_remind_after_days ?? 7,
-    };
-    setReminders((state) => ({ ...state, [goalId]: { ...current, days } }));
+  const changeDays = (goal: GoalListItem, days: number) => {
+    const current = reminderFor(goal);
+    setOverrides((state) => ({ ...state, [goal.goal_id]: { ...current, days } }));
   };
 
   const updateEmailDuplicate = async (enabled: boolean) => {
@@ -130,6 +164,7 @@ export const RemindersPage = () => {
       </Toolbar>
 
       <FormError message={error} />
+      <FormError message={intervalError} />
 
       <Card>
         <SettingsRow
@@ -162,10 +197,7 @@ export const RemindersPage = () => {
       ) : (
         <Card className={styles.list}>
           {activeGoals.map((goal) => {
-            const reminder = reminders[goal.goal_id] ?? {
-              enabled: true,
-              days: settingsQuery.data?.default_remind_after_days ?? 7,
-            };
+            const reminder = reminderFor(goal);
             const nextDate = reminderDate(goal.created_at, reminder.days);
 
             return (
@@ -192,12 +224,20 @@ export const RemindersPage = () => {
                       value={reminder.days}
                       disabled={!reminder.enabled || setActivity.isPending}
                       onChange={(event) => {
-                        changeDays(goal.goal_id, Number(event.target.value));
+                        changeDays(goal, Number(event.target.value));
                       }}
                       onBlur={() => {
-                        if (reminder.enabled) {
-                          void saveReminder(goal.goal_id, reminder);
+                        if (!reminder.enabled) {
+                          return;
                         }
+
+                        if (!isValidDays(reminder.days)) {
+                          setIntervalError('Интервал должен быть от 1 до 365 дней');
+                          return;
+                        }
+
+                        setIntervalError(undefined);
+                        void saveReminder(goal.goal_id, reminder);
                       }}
                     />
                     дн.
@@ -207,7 +247,7 @@ export const RemindersPage = () => {
                     checked={reminder.enabled}
                     disabled={setActivity.isPending}
                     onChange={(event) => {
-                      toggleReminder(goal.goal_id, event.target.checked);
+                      toggleReminder(goal, event.target.checked);
                     }}
                   />
                 </div>
