@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
+import remarkBreaks from 'remark-breaks';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { useDeleteGoal } from '@/features/goals/api/useDeleteGoal';
@@ -101,6 +102,11 @@ const normalizeReflectionErrors = (fieldErrors: Record<string, string>) => {
 
   return normalized;
 };
+
+const MARKDOWN_COMPONENTS = {
+  h1: 'h3',
+  h2: 'h4',
+} as const;
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat('ru-RU', {
@@ -365,7 +371,9 @@ const DetailContent = ({ goal }: { goal: Goal }) => {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Путь к цели</h2>
           <div className={styles.markdown}>
-            <ReactMarkdown skipHtml>{goal.path_text}</ReactMarkdown>
+            <ReactMarkdown skipHtml remarkPlugins={[remarkBreaks]} components={MARKDOWN_COMPONENTS}>
+              {goal.path_text}
+            </ReactMarkdown>
           </div>
         </section>
 

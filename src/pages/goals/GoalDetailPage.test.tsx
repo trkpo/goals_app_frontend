@@ -42,7 +42,7 @@ describe('GoalDetailPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Активен')).toBeInTheDocument();
     expect(screen.getByText('Свободный разговор на бытовые темы.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'План' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'План', level: 4 })).toBeInTheDocument();
     expect(screen.getByText('Заниматься 3 раза в неделю.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Завершить цель' })).toBeInTheDocument();
   });
@@ -99,6 +99,13 @@ describe('GoalDetailPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Завершить' }));
 
     expect(await screen.findByText('Оценка от 1 до 10')).toBeInTheDocument();
+  });
+
+  it('keeps single line breaks in the goal path', async () => {
+    const { container } = renderDetail('11111111-1111-4111-8111-111111111108');
+
+    expect(await screen.findByText(/Первая строка/)).toBeInTheDocument();
+    expect(container.querySelector('br')).not.toBeNull();
   });
 
   it('activates a draft goal', async () => {
