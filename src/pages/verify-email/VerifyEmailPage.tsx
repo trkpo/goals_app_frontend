@@ -136,7 +136,6 @@ export const VerifyEmailPage = () => {
           label="Код из письма"
           htmlFor="verify-code"
           error={codeError}
-          hint="Код действует 10 минут."
         >
           <CodeInput
             id="verify-code"
