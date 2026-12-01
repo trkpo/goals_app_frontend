@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-do
 import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { RecoveryPage } from '@/pages/recovery/RecoveryPage';
 import { RegisterPage } from '@/pages/register/RegisterPage';
 import { VerifyEmailPage } from '@/pages/verify-email/VerifyEmailPage';
 import { AppLayout } from './layouts/AppLayout';
@@ -38,12 +39,7 @@ export const appRoutes: RouteObject[] = [
               },
               {
                 path: 'recovery',
-                element: (
-                  <PlaceholderPage
-                    title="Восстановление пароля"
-                    description="Экран восстановления пароля будет реализован в задаче #5."
-                  />
-                ),
+                element: <RecoveryPage />,
               },
             ],
           },

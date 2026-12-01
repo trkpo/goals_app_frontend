@@ -133,3 +133,13 @@ export const unwrap = <T>(result: { data?: T; error?: ApiErrorPayload; response:
 
   return result.data;
 };
+
+export const unwrapVoid = (result: { error?: ApiErrorPayload; response: Response }): void => {
+  if (result.error) {
+    throw ApiFailure.fromPayload(result.error, result.response);
+  }
+
+  if (!result.response.ok) {
+    throw ApiFailure.fromResponse(result.response);
+  }
+};
