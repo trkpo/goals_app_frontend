@@ -4,10 +4,12 @@ import {
   clearMockRecoveryEmail,
   clearMockSession,
   confirmMockEmail,
+  confirmMockPendingEmail,
   getMockRecoveryEmail,
   getMockUser,
   hasMockAccount,
   hasValidMockAccessToken,
+  isMockPendingEmail,
   MOCK_EMAIL_CODE,
   MOCK_RESET_TOKEN,
   registerMockUser,
@@ -127,6 +129,15 @@ export const authHandlers = [
 
     if (!body || typeof body.email !== 'string' || typeof body.code !== 'string') {
       return errorResponse(400, 'INVALID_EMAIL', 'Некорректный адрес', 'email');
+    }
+
+    if (isMockPendingEmail(body.email)) {
+      if (body.code !== MOCK_EMAIL_CODE) {
+        return errorResponse(422, 'INVALID_CODE', 'Код подтверждения некорректный', 'code');
+      }
+
+      confirmMockPendingEmail();
+      return HttpResponse.json({ email_confirmed: true });
     }
 
     if (!hasMockAccount(body.email)) {

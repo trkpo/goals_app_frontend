@@ -40,6 +40,7 @@ const accounts = new Map<string, MockAccount>();
 let currentUser = MOCK_USER;
 let profile: MockProfile = MOCK_PROFILE;
 let recoveryEmail: string | null = null;
+let pendingProfileEmail: string | null = null;
 let refreshToken: string | null = MOCK_REFRESH_TOKEN;
 let accessToken: string | null = MOCK_ACCESS_TOKEN;
 let accessExpired = false;
@@ -114,6 +115,38 @@ export const verifyMockPassword = (email: string, password: string) => {
 
 export const getMockProfile = () => profile;
 
+export const setMockPendingEmail = (email: string) => {
+  pendingProfileEmail = email.trim();
+};
+
+export const getMockPendingEmail = () => pendingProfileEmail;
+
+export const isMockPendingEmail = (email: string) =>
+  Boolean(pendingProfileEmail) &&
+  normalizeEmail(pendingProfileEmail ?? '') === normalizeEmail(email);
+
+export const confirmMockPendingEmail = () => {
+  if (!pendingProfileEmail) {
+    return null;
+  }
+
+  const nextEmail = pendingProfileEmail;
+  const previousEmail = currentUser.email;
+  const account = accounts.get(normalizeEmail(previousEmail));
+
+  profile = { ...profile, email: nextEmail };
+  pendingProfileEmail = null;
+
+  if (account) {
+    accounts.delete(normalizeEmail(previousEmail));
+    account.user = { ...account.user, email: nextEmail };
+    accounts.set(normalizeEmail(nextEmail), account);
+    currentUser = account.user;
+  }
+
+  return profile;
+};
+
 export const updateMockProfile = (
   patch: Partial<Pick<MockProfile, 'nickname' | 'avatar_id' | 'email'>>,
 ) => {
@@ -124,6 +157,7 @@ export const updateMockProfile = (
 export const deleteMockAccount = () => {
   accounts.delete(normalizeEmail(currentUser.email));
   recoveryEmail = null;
+  pendingProfileEmail = null;
   clearMockSession();
 };
 
@@ -200,6 +234,7 @@ export const resetMockDb = () => {
   currentUser = MOCK_USER;
   profile = MOCK_PROFILE;
   recoveryEmail = null;
+  pendingProfileEmail = null;
   refreshToken = MOCK_REFRESH_TOKEN;
   accessToken = MOCK_ACCESS_TOKEN;
   accessExpired = false;

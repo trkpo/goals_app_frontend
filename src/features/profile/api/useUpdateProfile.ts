@@ -6,6 +6,7 @@ import { profileKeys } from '@/shared/api/queryKeys';
 export interface UpdateProfileInput {
   nickname?: string;
   avatar_id?: string;
+  email?: string;
 }
 
 export const useUpdateProfile = () => {

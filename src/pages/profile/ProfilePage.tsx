@@ -1,15 +1,19 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import { useConfirmEmail } from '@/features/auth/api/useConfirmEmail';
+import { useResendEmailCode } from '@/features/auth/api/useResendEmailCode';
 import { useAvatars } from '@/features/profile/api/useAvatars';
 import { useChangePassword } from '@/features/profile/api/useChangePassword';
 import { useDeleteAccount } from '@/features/profile/api/useDeleteAccount';
 import { useMyProfile } from '@/features/profile/api/useMyProfile';
 import { useUpdateProfile, type UpdateProfileInput } from '@/features/profile/api/useUpdateProfile';
 import { getFieldErrors, toApiFailure } from '@/shared/api/errors';
+import { authKeys, profileKeys } from '@/shared/api/queryKeys';
 import type { components } from '@/shared/api/schema';
 import {
   Avatar,
@@ -18,16 +22,19 @@ import {
   Button,
   Card,
   Checkbox,
+  CodeInput,
   Dialog,
   FormError,
   FormField,
   Input,
   PageLoader,
   PasswordInput,
+  Row,
   StatGrid,
 } from '@/shared/components';
 import { applyServerErrors } from '@/shared/forms/applyServerErrors';
 import {
+  emailSchema,
   NICKNAME_MESSAGE,
   nicknameSchema,
   passwordSchema,
@@ -38,13 +45,23 @@ import styles from './ProfilePage.module.css';
 type Profile = components['schemas']['MyProfile'];
 
 const profileFormSchema = z.object({ nickname: nicknameSchema });
+const emailFormSchema = z.object({ email: emailSchema });
 const passwordFormSchema = z.object({
   currentPassword: z.string().min(1, REQUIRED_MESSAGE),
   newPassword: passwordSchema,
 });
 
 type ProfileValues = z.infer<typeof profileFormSchema>;
+type EmailValues = z.infer<typeof emailFormSchema>;
 type PasswordValues = z.infer<typeof passwordFormSchema>;
+
+const RESEND_DELAY_SECONDS = 5 * 60;
+
+const formatTime = (totalSeconds: number) => {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+};
 
 const avatarNumber = (avatarId: string) => {
   const match = /(\d+)$/.exec(avatarId);
@@ -78,6 +95,259 @@ const normalizePasswordErrors = (fieldErrors: Record<string, string>) => {
   });
 
   return normalized;
+};
+
+const EmailCard = ({ profile }: { profile: Profile }) => {
+  const queryClient = useQueryClient();
+  const updateProfile = useUpdateProfile();
+  const confirmEmail = useConfirmEmail();
+  const resendCode = useResendEmailCode();
+  const [pendingEmail, setPendingEmail] = useState<string>();
+  const [editing, setEditing] = useState(false);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string>();
+  const [formError, setFormError] = useState<string>();
+  const [success, setSuccess] = useState<string>();
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const form = useForm<EmailValues>({
+    resolver: zodResolver(emailFormSchema),
+    defaultValues: { email: '' },
+    mode: 'onBlur',
+  });
+
+  useEffect(() => {
+    if (secondsLeft <= 0) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setSecondsLeft((current) => Math.max(0, current - 1));
+    }, 1000);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [secondsLeft]);
+
+  const startEditing = () => {
+    form.reset({ email: '' });
+    setEditing(true);
+    setFormError(undefined);
+    setSuccess(undefined);
+  };
+
+  const cancelEditing = () => {
+    setEditing(false);
+    setPendingEmail(undefined);
+    setCode('');
+    setCodeError(undefined);
+    setFormError(undefined);
+    setSecondsLeft(0);
+  };
+
+  const handleRequest = form.handleSubmit(async (values) => {
+    setFormError(undefined);
+    setSuccess(undefined);
+
+    if (values.email.toLowerCase() === profile.email.toLowerCase()) {
+      form.setError('email', { type: 'server', message: 'Укажите другой e-mail' });
+      return;
+    }
+
+    try {
+      await updateProfile.mutateAsync({ email: values.email });
+      setPendingEmail(values.email);
+      setCode('');
+      setCodeError(undefined);
+      setSecondsLeft(RESEND_DELAY_SECONDS);
+    } catch (error) {
+      const failure = toApiFailure(error);
+      const fieldErrors = getFieldErrors(failure);
+
+      if (fieldErrors.email) {
+        applyServerErrors(form.setError, form.setFocus, { email: fieldErrors.email });
+        return;
+      }
+
+      setFormError(failure.message);
+
+      if (failure.retryAfter) {
+        setSecondsLeft(failure.retryAfter);
+      }
+    }
+  });
+
+  const handleConfirm = async () => {
+    if (!pendingEmail) {
+      return;
+    }
+
+    setCodeError(undefined);
+    setFormError(undefined);
+
+    try {
+      await confirmEmail.mutateAsync({ email: pendingEmail, code });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: profileKeys.me }),
+        queryClient.invalidateQueries({ queryKey: authKeys.currentUser }),
+      ]);
+      setPendingEmail(undefined);
+      setEditing(false);
+      setCode('');
+      setSecondsLeft(0);
+      setSuccess('E-mail изменён');
+    } catch (error) {
+      const failure = toApiFailure(error);
+      const fieldErrors = getFieldErrors(failure);
+
+      if (fieldErrors.code) {
+        setCodeError(fieldErrors.code);
+        return;
+      }
+
+      setFormError(failure.message);
+
+      if (failure.retryAfter) {
+        setSecondsLeft(failure.retryAfter);
+      }
+    }
+  };
+
+  const handleResend = async () => {
+    if (!pendingEmail) {
+      return;
+    }
+
+    setFormError(undefined);
+
+    try {
+      await resendCode.mutateAsync(pendingEmail);
+      setSecondsLeft(RESEND_DELAY_SECONDS);
+    } catch (error) {
+      const failure = toApiFailure(error);
+      setFormError(failure.message);
+
+      if (failure.retryAfter) {
+        setSecondsLeft(failure.retryAfter);
+      }
+    }
+  };
+
+  return (
+    <Card>
+      <h2 className={styles.sectionTitle}>E-mail</h2>
+      <FormError message={formError} />
+      {success ? (
+        <Banner className={styles.banner} variant="info">
+          {success}
+        </Banner>
+      ) : null}
+
+      {pendingEmail ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleConfirm();
+          }}
+          noValidate
+        >
+          <p className={styles.muted}>
+            Текущий e-mail: <strong>{profile.email}</strong>. Новый адрес вступит в силу после
+            подтверждения. Код отправлен на <strong>{pendingEmail}</strong>.
+          </p>
+          <FormField
+            label="Код из письма"
+            htmlFor="profile-email-code"
+            error={codeError}
+            hint="Код действует 10 минут."
+          >
+            <CodeInput
+              id="profile-email-code"
+              value={code}
+              onChange={(value) => {
+                setCode(value);
+                setCodeError(undefined);
+              }}
+              hasError={Boolean(codeError)}
+              disabled={confirmEmail.isPending}
+            />
+          </FormField>
+          <div className={styles.codeMeta}>
+            {secondsLeft > 0
+              ? `Повторно через ${formatTime(secondsLeft)}`
+              : 'Можно отправить новый код'}
+          </div>
+          <Row between>
+            <Button variant="ghost" onClick={cancelEditing}>
+              Отмена
+            </Button>
+            <Button type="submit" disabled={code.length !== 6} isLoading={confirmEmail.isPending}>
+              Подтвердить
+            </Button>
+          </Row>
+          <Button
+            variant="link"
+            className={styles.resend}
+            disabled={secondsLeft > 0 || resendCode.isPending}
+            isLoading={resendCode.isPending}
+            onClick={() => {
+              void handleResend();
+            }}
+          >
+            Отправить код повторно
+          </Button>
+        </form>
+      ) : (
+        <>
+          <div className={styles.emailRow}>
+            <span className={styles.emailValue}>{profile.email}</span>
+            {editing ? null : (
+              <Button variant="ghost" size="sm" onClick={startEditing}>
+                Изменить
+              </Button>
+            )}
+          </div>
+          {editing ? (
+            <form
+              onSubmit={(event) => {
+                void handleRequest(event);
+              }}
+              noValidate
+            >
+              <FormField
+                label="Новый e-mail"
+                htmlFor="profile-email"
+                error={form.formState.errors.email?.message}
+                hint="Код подтверждения придёт на новый адрес."
+              >
+                <Input
+                  id="profile-email"
+                  type="email"
+                  autoComplete="email"
+                  {...form.register('email')}
+                />
+              </FormField>
+              {secondsLeft > 0 ? (
+                <p className={styles.codeMeta}>Повторно через {formatTime(secondsLeft)}</p>
+              ) : null}
+              <Row between>
+                <Button variant="ghost" onClick={cancelEditing}>
+                  Отмена
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={secondsLeft > 0}
+                  isLoading={updateProfile.isPending}
+                >
+                  Отправить код
+                </Button>
+              </Row>
+            </form>
+          ) : null}
+        </>
+      )}
+    </Card>
+  );
 };
 
 interface ProfileEditorProps {
@@ -361,6 +631,7 @@ export const ProfilePage = () => {
           { label: 'Средняя самооценка', value: formatScore(profile.stats.average_self_score) },
         ]}
       />
+      <EmailCard profile={profile} />
       <ProfileEditor
         profile={profile}
         avatars={avatars}
