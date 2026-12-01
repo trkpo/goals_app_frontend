@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
 import { GoalsPage } from '@/pages/goals/GoalsPage';
+import { GoalEditorPage } from '@/pages/goals/GoalEditorPage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
@@ -68,12 +69,11 @@ export const appRoutes: RouteObject[] = [
               },
               {
                 path: 'goals/new',
-                element: (
-                  <PlaceholderPage
-                    title="Новая цель"
-                    description="Редактор цели будет реализован в отдельной задаче."
-                  />
-                ),
+                element: <GoalEditorPage />,
+              },
+              {
+                path: 'goals/:goalId/edit',
+                element: <GoalEditorPage />,
               },
               {
                 path: 'goals/:goalId',

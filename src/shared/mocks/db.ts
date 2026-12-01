@@ -1,4 +1,5 @@
 import type { components } from '@/shared/api/schema';
+import { resetMockGoals } from './goalsDb';
 
 export type MockUser = components['schemas']['CurrentUser'];
 export type MockProfile = components['schemas']['MyProfile'];
@@ -231,6 +232,7 @@ export const clearMockSession = () => {
 
 export const resetMockDb = () => {
   resetAccounts();
+  resetMockGoals();
   currentUser = MOCK_USER;
   profile = MOCK_PROFILE;
   recoveryEmail = null;

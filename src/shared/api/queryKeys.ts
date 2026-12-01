@@ -12,4 +12,5 @@ export const profileKeys = {
 export const goalsKeys = {
   all: ['goals'] as const,
   list: (status: string, sort: string) => [...goalsKeys.all, 'list', status, sort] as const,
+  detail: (goalId: string) => [...goalsKeys.all, 'detail', goalId] as const,
 };
