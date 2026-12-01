@@ -170,6 +170,10 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
       }
 
       setFormError(failure.message);
+
+      if (failure.retryAfter) {
+        setSecondsLeft(failure.retryAfter);
+      }
     }
   });
 
@@ -323,11 +327,18 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
                   {...form.register('email')}
                 />
               </FormField>
+              {secondsLeft > 0 ? (
+                <p className={styles.codeMeta}>Повторно через {formatTime(secondsLeft)}</p>
+              ) : null}
               <Row between>
                 <Button variant="ghost" onClick={cancelEditing}>
                   Отмена
                 </Button>
-                <Button type="submit" isLoading={updateProfile.isPending}>
+                <Button
+                  type="submit"
+                  disabled={secondsLeft > 0}
+                  isLoading={updateProfile.isPending}
+                >
                   Отправить код
                 </Button>
               </Row>
