@@ -16,6 +16,7 @@ const renderProfilePage = () =>
         <Routes>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/login" element={<div>Login page</div>} />
+          <Route path="/reminders" element={<div>Reminders page</div>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -110,6 +111,15 @@ describe('ProfilePage', () => {
     await user.click(screen.getByRole('button', { name: 'Удалить' }));
 
     expect(await screen.findByText('Login page')).toBeInTheDocument();
+  });
+
+  it('navigates to reminders from the profile', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole('button', { name: 'Перейти' }));
+
+    expect(await screen.findByText('Reminders page')).toBeInTheDocument();
   });
 
   it('keeps the profile usable when avatars are unavailable', async () => {
