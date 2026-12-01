@@ -10,6 +10,7 @@ const MOCK_USER: MockUser = {
 };
 
 export const MOCK_USER_PASSWORD = 'Secret123';
+export const MOCK_EMAIL_CODE = '123456';
 
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
