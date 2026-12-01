@@ -181,4 +181,31 @@ describe('ProfilePage', () => {
     expect(await screen.findByText('Код подтверждения некорректный')).toBeInTheDocument();
     expect(screen.getAllByText(/user@example\.com/).length).toBeGreaterThan(0);
   });
+
+  it('shows the retry cooldown when the email request is rate limited', async () => {
+    server.use(
+      http.patch('*/api/v1/profiles/me', () =>
+        HttpResponse.json(
+          {
+            code: 'TOO_MANY_REQUESTS',
+            message: 'Слишком много запросов',
+            field: null,
+            request_id: 'mock-request-id',
+          },
+          { status: 429, headers: { 'Retry-After': '120' } },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole('button', { name: 'Изменить' }));
+    await user.type(screen.getByLabelText('Новый e-mail'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: 'Отправить код' }));
+
+    expect(await screen.findByText('Слишком много запросов')).toBeInTheDocument();
+    expect(screen.getByText(/Повторно через \d:\d\d/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Отправить код' })).toBeDisabled();
+  });
 });
