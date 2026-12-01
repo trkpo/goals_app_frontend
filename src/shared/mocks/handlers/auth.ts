@@ -151,12 +151,7 @@ export const authHandlers = [
     }
 
     if (body.code !== MOCK_EMAIL_CODE) {
-      return errorResponse(
-        422,
-        'INVALID_CODE',
-        'Код подтверждения некорректный',
-        'code',
-      );
+      return errorResponse(422, 'INVALID_CODE', 'Код подтверждения некорректный', 'code');
     }
 
     return HttpResponse.json({ email_confirmed: true });

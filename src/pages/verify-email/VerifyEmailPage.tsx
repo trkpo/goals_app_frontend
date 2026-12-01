@@ -132,11 +132,7 @@ export const VerifyEmailPage = () => {
         }}
         noValidate
       >
-        <FormField
-          label="Код из письма"
-          htmlFor="verify-code"
-          error={codeError}
-        >
+        <FormField label="Код из письма" htmlFor="verify-code" error={codeError}>
           <CodeInput
             id="verify-code"
             value={code}
