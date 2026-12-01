@@ -6,7 +6,7 @@ export const PASSWORD_MESSAGE =
   'Пароль: 8–32 символа ASCII, минимум одна цифра и одна заглавная буква';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ASCII_PATTERN = /^[\x20-\x7e]+$/;
+const ASCII_PATTERN = /^[\x21-\x7e]+$/;
 const DIGIT_PATTERN = /\d/;
 const UPPERCASE_PATTERN = /[A-Z]/;
 
