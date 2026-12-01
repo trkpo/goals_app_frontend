@@ -10,9 +10,7 @@ const renderVerifyPage = () =>
   render(
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter
-        initialEntries={[
-          { pathname: '/verify-email', state: { email: 'user@example.com' } },
-        ]}
+        initialEntries={[{ pathname: '/verify-email', state: { email: 'user@example.com' } }]}
       >
         <Routes>
           <Route path="/verify-email" element={<VerifyEmailPage />} />
