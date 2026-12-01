@@ -5,11 +5,11 @@ import { GoalDetailPage } from '@/pages/goals/GoalDetailPage';
 import { GoalEditorPage } from '@/pages/goals/GoalEditorPage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { PublicProfilePage } from '@/pages/profile/PublicProfilePage';
 import { RecoveryPage } from '@/pages/recovery/RecoveryPage';
 import { RegisterPage } from '@/pages/register/RegisterPage';
+import { RemindersPage } from '@/pages/reminders/RemindersPage';
 import { VerifyEmailPage } from '@/pages/verify-email/VerifyEmailPage';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
@@ -87,12 +87,7 @@ export const appRoutes: RouteObject[] = [
               },
               {
                 path: 'reminders',
-                element: (
-                  <PlaceholderPage
-                    title="Напоминания"
-                    description="Экран напоминаний будет реализован в отдельной задаче."
-                  />
-                ),
+                element: <RemindersPage />,
               },
             ],
           },
