@@ -81,6 +81,8 @@ describe('ProfilePage', () => {
     await user.click(screen.getByRole('button', { name: 'Сохранить пароль' }));
 
     expect(await screen.findByText('Неверный пароль')).toBeInTheDocument();
+    expect(sessionStore.getState().status).toBe('authenticated');
+    expect(sessionStore.getState().sessionExpired).toBe(false);
   });
 
   it('requires confirmation before deleting the account', async () => {
