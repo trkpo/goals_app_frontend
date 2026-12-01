@@ -157,14 +157,16 @@ export const RecoveryPage = () => {
       void navigate('/login', { replace: true });
     } catch (error) {
       const failure = toApiFailure(error);
-      const fieldErrors = normalizeFieldErrors(getFieldErrors(failure));
 
-      if (fieldErrors.reset_token) {
-        setFormError(fieldErrors.reset_token);
+      if (failure.code === 'RESET_TOKEN_INVALID' || failure.code === 'RESET_TOKEN_EXPIRED') {
+        setFormError(failure.message);
+        setResetToken('');
         setStep('email');
         setSecondsLeft(0);
         return;
       }
+
+      const fieldErrors = normalizeFieldErrors(getFieldErrors(failure));
 
       if (Object.keys(fieldErrors).length > 0) {
         applyServerErrors(passwordForm.setError, passwordForm.setFocus, fieldErrors);

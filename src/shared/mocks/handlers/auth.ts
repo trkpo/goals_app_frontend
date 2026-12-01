@@ -256,7 +256,6 @@ export const authHandlers = [
         401,
         'RESET_TOKEN_INVALID',
         'Токен восстановления пароля недействителен',
-        'reset_token',
       );
     }
 
