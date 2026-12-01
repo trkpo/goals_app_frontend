@@ -21,6 +21,15 @@ const renderProfilePage = () =>
     </QueryClientProvider>,
   );
 
+const enterCode = async (user: ReturnType<typeof userEvent.setup>, code: string) => {
+  for (let index = 0; index < code.length; index += 1) {
+    await user.type(
+      screen.getByLabelText(`Код подтверждения, цифра ${index + 1}`),
+      code[index] ?? '',
+    );
+  }
+};
+
 describe('ProfilePage', () => {
   beforeEach(() => {
     sessionStore.setSession('mock-access-token');
@@ -30,7 +39,7 @@ describe('ProfilePage', () => {
     renderProfilePage();
 
     expect(await screen.findByRole('heading', { name: 'Марина К.' })).toBeInTheDocument();
-    expect(screen.getByText(/user@example\.com/)).toBeInTheDocument();
+    expect(screen.getAllByText(/user@example\.com/).length).toBeGreaterThan(0);
     expect(screen.getByText('Создано целей')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('7,4')).toBeInTheDocument();
@@ -126,5 +135,50 @@ describe('ProfilePage', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Никнейм')).toBeEnabled();
+  });
+
+  it('changes the email only after confirmation', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await screen.findAllByText(/user@example\.com/);
+    await user.click(screen.getByRole('button', { name: 'Изменить' }));
+    await user.type(screen.getByLabelText('Новый e-mail'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: 'Отправить код' }));
+
+    expect(await screen.findByText(/Код отправлен на/)).toBeInTheDocument();
+    expect(screen.getAllByText(/user@example\.com/).length).toBeGreaterThan(0);
+
+    await enterCode(user, '123456');
+    await user.click(screen.getByRole('button', { name: 'Подтвердить' }));
+
+    expect(await screen.findByText('E-mail изменён')).toBeInTheDocument();
+    expect((await screen.findAllByText(/new@example\.com/)).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/user@example\.com/)).toHaveLength(0);
+  });
+
+  it('shows an email taken error near the field', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole('button', { name: 'Изменить' }));
+    await user.type(screen.getByLabelText('Новый e-mail'), 'taken@example.com');
+    await user.click(screen.getByRole('button', { name: 'Отправить код' }));
+
+    expect(await screen.findByText('Этот e-mail уже зарегистрирован')).toBeInTheDocument();
+  });
+
+  it('shows an invalid confirmation code', async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole('button', { name: 'Изменить' }));
+    await user.type(screen.getByLabelText('Новый e-mail'), 'new@example.com');
+    await user.click(screen.getByRole('button', { name: 'Отправить код' }));
+    await enterCode(user, '000000');
+    await user.click(screen.getByRole('button', { name: 'Подтвердить' }));
+
+    expect(await screen.findByText('Код подтверждения некорректный')).toBeInTheDocument();
+    expect(screen.getAllByText(/user@example\.com/).length).toBeGreaterThan(0);
   });
 });
