@@ -1,6 +1,7 @@
 import type { components } from '@/shared/api/schema';
 import { resetMockPublications } from './feedDb';
 import { resetMockGoals } from './goalsDb';
+import { resetMockNotifications } from './notificationsDb';
 
 export type MockUser = components['schemas']['CurrentUser'];
 export type MockProfile = components['schemas']['MyProfile'];
@@ -235,6 +236,7 @@ export const resetMockDb = () => {
   resetAccounts();
   resetMockGoals();
   resetMockPublications();
+  resetMockNotifications();
   currentUser = MOCK_USER;
   profile = MOCK_PROFILE;
   recoveryEmail = null;
