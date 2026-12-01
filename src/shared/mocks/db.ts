@@ -10,6 +10,7 @@ const MOCK_USER: MockUser = {
 };
 
 export const MOCK_USER_PASSWORD = 'Secret123';
+export const MOCK_EMAIL_CODE = '123456';
 
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
@@ -47,6 +48,8 @@ export const isMockEmailTaken = (email: string) => {
   return normalized === 'taken@example.com' || accounts.has(normalized);
 };
 
+export const hasMockAccount = (email: string) => accounts.has(normalizeEmail(email));
+
 export type MockLoginResult =
   { status: 'ok'; user: MockUser } | { status: 'unknown' } | { status: 'invalid-password' };
 
@@ -76,12 +79,23 @@ export const registerMockUser = (email: string, password: string) => {
   const user: MockUser = {
     user_id: crypto.randomUUID(),
     email: email.trim(),
-    email_confirmed: true,
+    email_confirmed: false,
     created_at: new Date().toISOString(),
   };
 
   accounts.set(normalizeEmail(email), { user, password });
   return user;
+};
+
+export const confirmMockEmail = (email: string) => {
+  const account = accounts.get(normalizeEmail(email));
+
+  if (!account) {
+    return null;
+  }
+
+  account.user = { ...account.user, email_confirmed: true };
+  return account.user;
 };
 
 export const isMockSessionActive = () => Boolean(refreshToken) && !refreshExpired;

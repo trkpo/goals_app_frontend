@@ -2,8 +2,11 @@ import { http, HttpResponse } from 'msw';
 import {
   authenticateMockUser,
   clearMockSession,
+  confirmMockEmail,
   getMockUser,
+  hasMockAccount,
   hasValidMockAccessToken,
+  MOCK_EMAIL_CODE,
   registerMockUser,
   rotateMockSession,
   startMockSession,
@@ -130,6 +133,56 @@ export const authHandlers = [
         email_confirmation_expires_in: 600,
       },
       { status: 201 },
+    );
+  }),
+  http.post(`${API}/identity/email/confirm`, async ({ request }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    const body = await readJson(request);
+
+    if (!body || typeof body.email !== 'string' || typeof body.code !== 'string') {
+      return errorResponse(400, 'INVALID_EMAIL', 'Некорректный адрес', 'email');
+    }
+
+    if (!hasMockAccount(body.email)) {
+      return errorResponse(404, 'USER_NOT_FOUND', 'Пользователь с таким e-mail не найден', 'email');
+    }
+
+    if (body.code !== MOCK_EMAIL_CODE) {
+      return errorResponse(422, 'INVALID_CODE', 'Код подтверждения некорректный', 'code');
+    }
+
+    confirmMockEmail(body.email);
+    return HttpResponse.json({ email_confirmed: true });
+  }),
+  http.post(`${API}/identity/email/confirm/resend`, async ({ request }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    const body = await readJson(request);
+
+    if (!body || typeof body.email !== 'string') {
+      return errorResponse(400, 'INVALID_EMAIL', 'Некорректный адрес', 'email');
+    }
+
+    return HttpResponse.json(
+      { email_confirmation_sent: true, email_confirmation_expires_in: 600 },
+      { status: 202 },
     );
   }),
   http.post(`${API}/identity/auth/refresh`, () => {

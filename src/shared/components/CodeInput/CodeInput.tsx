@@ -3,6 +3,7 @@ import { classNames } from '@/shared/lib/classNames';
 import styles from './CodeInput.module.css';
 
 interface CodeInputProps {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   length?: number;
@@ -12,6 +13,7 @@ interface CodeInputProps {
 }
 
 export const CodeInput = ({
+  id,
   value,
   onChange,
   length = 6,
@@ -62,6 +64,7 @@ export const CodeInput = ({
       {digits.map((digit, index) => (
         <input
           key={index}
+          id={index === 0 ? id : undefined}
           ref={(element) => {
             inputs.current[index] = element;
           }}
