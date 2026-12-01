@@ -278,12 +278,7 @@ export const goalHandlers = [
     }
 
     if (result !== 'came_true' && (typeof factText !== 'string' || factText.trim().length === 0)) {
-      return errorResponse(
-        422,
-        'FACT_REQUIRED',
-        'Опишите, что получилось',
-        'reflection.fact_text',
-      );
+      return errorResponse(422, 'FACT_REQUIRED', 'Опишите, что получилось', 'reflection.fact_text');
     }
 
     const updated = completeMockGoal(goalId, {
