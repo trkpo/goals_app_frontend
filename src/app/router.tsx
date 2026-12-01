@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import { GoalsPage } from '@/pages/goals/GoalsPage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
@@ -63,12 +64,7 @@ export const appRoutes: RouteObject[] = [
             children: [
               {
                 path: 'goals',
-                element: (
-                  <PlaceholderPage
-                    title="Мои цели"
-                    description="Список целей будет реализован в отдельной задаче."
-                  />
-                ),
+                element: <GoalsPage />,
               },
               {
                 path: 'goals/new',
