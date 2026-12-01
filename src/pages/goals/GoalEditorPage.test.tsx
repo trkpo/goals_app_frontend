@@ -75,6 +75,7 @@ describe('GoalEditorPage', () => {
     expect(screen.getByLabelText('Название')).toBeDisabled();
     expect(screen.getByLabelText('Цель')).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Сохранить' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Опубликовать' })).not.toBeInTheDocument();
   });
 
   it('updates a draft goal', async () => {
@@ -85,6 +86,15 @@ describe('GoalEditorPage', () => {
     await user.clear(title);
     await user.type(title, 'Домашний сервер');
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
+
+    expect(await screen.findByText('Goal detail page')).toBeInTheDocument();
+  });
+
+  it('publishes a draft goal', async () => {
+    const user = userEvent.setup();
+    renderEditor('/goals/11111111-1111-4111-8111-111111111102/edit');
+
+    await user.click(await screen.findByRole('button', { name: 'Опубликовать' }));
 
     expect(await screen.findByText('Goal detail page')).toBeInTheDocument();
   });
