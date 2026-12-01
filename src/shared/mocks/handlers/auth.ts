@@ -2,7 +2,9 @@ import { http, HttpResponse } from 'msw';
 import {
   authenticateMockUser,
   clearMockSession,
+  confirmMockEmail,
   getMockUser,
+  hasMockAccount,
   hasValidMockAccessToken,
   MOCK_EMAIL_CODE,
   registerMockUser,
@@ -150,10 +152,15 @@ export const authHandlers = [
       return errorResponse(400, 'INVALID_EMAIL', 'Некорректный адрес', 'email');
     }
 
+    if (!hasMockAccount(body.email)) {
+      return errorResponse(404, 'USER_NOT_FOUND', 'Пользователь с таким e-mail не найден', 'email');
+    }
+
     if (body.code !== MOCK_EMAIL_CODE) {
       return errorResponse(422, 'INVALID_CODE', 'Код подтверждения некорректный', 'code');
     }
 
+    confirmMockEmail(body.email);
     return HttpResponse.json({ email_confirmed: true });
   }),
   http.post(`${API}/identity/email/confirm/resend`, async ({ request }) => {
