@@ -29,4 +29,8 @@ describe('passwordSchema', () => {
   it('rejects a password with non-ASCII characters', () => {
     expect(passwordSchema.safeParse('Секрет123A').success).toBe(false);
   });
+
+  it('rejects a password with a space', () => {
+    expect(passwordSchema.safeParse('Secret 123').success).toBe(false);
+  });
 });

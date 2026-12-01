@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/shared/mocks/server';
-import { resetMockDb } from '@/shared/mocks/db';
+import { expireMockRefreshToken, resetMockDb, startMockSession } from '@/shared/mocks/db';
 import { setMockScenario } from '@/shared/mocks/scenarios';
 import { sessionStore } from '../model/sessionStore';
 import { logoutSession } from './logoutSession';
@@ -121,6 +121,15 @@ describe('refreshSession', () => {
     const outcome = await refreshSession();
 
     expect(outcome.status).toBe('error');
+  });
+
+  it('allows refresh after a new session replaces an expired one', async () => {
+    expireMockRefreshToken();
+    startMockSession();
+
+    const outcome = await refreshSession();
+
+    expect(outcome.status).toBe('refreshed');
   });
 
   it('clears the local session on logout', async () => {

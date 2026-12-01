@@ -9,17 +9,80 @@ const MOCK_USER: MockUser = {
   created_at: '2026-10-19T18:00:00Z',
 };
 
+export const MOCK_USER_PASSWORD = 'Secret123';
+
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
 
+interface MockAccount {
+  user: MockUser;
+  password: string;
+}
+
+const accounts = new Map<string, MockAccount>();
+let currentUser = MOCK_USER;
 let refreshToken: string | null = MOCK_REFRESH_TOKEN;
 let accessToken: string | null = MOCK_ACCESS_TOKEN;
 let accessExpired = false;
 let refreshExpired = false;
 
-export const getMockUser = () => MOCK_USER;
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+const resetAccounts = () => {
+  accounts.clear();
+  accounts.set(normalizeEmail(MOCK_USER.email), {
+    user: MOCK_USER,
+    password: MOCK_USER_PASSWORD,
+  });
+};
+
+resetAccounts();
+
+export const getMockUser = () => currentUser;
 
 export const getMockAccessToken = () => accessToken;
+
+export const isMockEmailTaken = (email: string) => {
+  const normalized = normalizeEmail(email);
+  return normalized === 'taken@example.com' || accounts.has(normalized);
+};
+
+export type MockLoginResult =
+  { status: 'ok'; user: MockUser } | { status: 'unknown' } | { status: 'invalid-password' };
+
+export const authenticateMockUser = (email: string, password: string): MockLoginResult => {
+  const account = accounts.get(normalizeEmail(email));
+
+  if (!account) {
+    return { status: 'unknown' };
+  }
+
+  if (account.password !== password) {
+    return { status: 'invalid-password' };
+  }
+
+  if (!account.user.email_confirmed) {
+    return { status: 'unknown' };
+  }
+
+  return { status: 'ok', user: account.user };
+};
+
+export const registerMockUser = (email: string, password: string) => {
+  if (isMockEmailTaken(email)) {
+    return null;
+  }
+
+  const user: MockUser = {
+    user_id: crypto.randomUUID(),
+    email: email.trim(),
+    email_confirmed: true,
+    created_at: new Date().toISOString(),
+  };
+
+  accounts.set(normalizeEmail(email), { user, password });
+  return user;
+};
 
 export const isMockSessionActive = () => Boolean(refreshToken) && !refreshExpired;
 
@@ -32,13 +95,19 @@ export const issueMockAccessToken = () => {
   return accessToken;
 };
 
+export const startMockSession = (user: MockUser = currentUser) => {
+  currentUser = user;
+  refreshToken = `${MOCK_REFRESH_TOKEN}-${Date.now()}`;
+  refreshExpired = false;
+  return issueMockAccessToken();
+};
+
 export const rotateMockSession = () => {
   if (!isMockSessionActive()) {
     return null;
   }
 
-  refreshToken = `${MOCK_REFRESH_TOKEN}-${Date.now()}`;
-  return issueMockAccessToken();
+  return startMockSession();
 };
 
 export const expireMockAccessToken = () => {
@@ -57,6 +126,8 @@ export const clearMockSession = () => {
 };
 
 export const resetMockDb = () => {
+  resetAccounts();
+  currentUser = MOCK_USER;
   refreshToken = MOCK_REFRESH_TOKEN;
   accessToken = MOCK_ACCESS_TOKEN;
   accessExpired = false;

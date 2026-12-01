@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { RegisterPage } from '@/pages/register/RegisterPage';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { RootLayout } from './layouts/RootLayout';
@@ -23,21 +25,11 @@ export const appRoutes: RouteObject[] = [
             children: [
               {
                 path: 'login',
-                element: (
-                  <PlaceholderPage
-                    title="Вход"
-                    description="Экран входа будет реализован в задаче #3."
-                  />
-                ),
+                element: <LoginPage />,
               },
               {
                 path: 'register',
-                element: (
-                  <PlaceholderPage
-                    title="Регистрация"
-                    description="Экран регистрации будет реализован в задаче #3."
-                  />
-                ),
+                element: <RegisterPage />,
               },
               {
                 path: 'verify-email',
