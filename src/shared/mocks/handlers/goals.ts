@@ -269,11 +269,21 @@ export const goalHandlers = [
       selfScore < 1 ||
       selfScore > 10
     ) {
-      return errorResponse(422, 'INVALID_SCORE', 'Укажите результат и самооценку от 1 до 10');
+      return errorResponse(
+        422,
+        'INVALID_SCORE',
+        'Укажите результат и самооценку от 1 до 10',
+        'reflection.self_score',
+      );
     }
 
     if (result !== 'came_true' && (typeof factText !== 'string' || factText.trim().length === 0)) {
-      return errorResponse(422, 'FACT_REQUIRED', 'Опишите, что получилось', 'fact_text');
+      return errorResponse(
+        422,
+        'FACT_REQUIRED',
+        'Опишите, что получилось',
+        'reflection.fact_text',
+      );
     }
 
     const updated = completeMockGoal(goalId, {

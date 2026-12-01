@@ -78,6 +78,29 @@ const reflectionSchema = z
 
 type ReflectionValues = z.infer<typeof reflectionSchema>;
 
+const REFLECTION_FIELDS: Record<string, keyof ReflectionValues> = {
+  'reflection.result': 'result',
+  'reflection.fact_text': 'factText',
+  'reflection.self_score': 'selfScore',
+  result: 'result',
+  fact_text: 'factText',
+  self_score: 'selfScore',
+};
+
+const normalizeReflectionErrors = (fieldErrors: Record<string, string>) => {
+  const normalized: Record<string, string> = {};
+
+  Object.entries(fieldErrors).forEach(([field, message]) => {
+    const target = REFLECTION_FIELDS[field];
+
+    if (target) {
+      normalized[target] = message;
+    }
+  });
+
+  return normalized;
+};
+
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat('ru-RU', {
     day: 'numeric',
@@ -150,10 +173,10 @@ const ReflectionDialog = ({
       onClose();
     } catch (error) {
       const failure = toApiFailure(error);
-      const fieldErrors = getFieldErrors(failure);
+      const fieldErrors = normalizeReflectionErrors(getFieldErrors(failure));
 
-      if (fieldErrors.fact_text) {
-        applyServerErrors(form.setError, form.setFocus, { factText: fieldErrors.fact_text });
+      if (Object.keys(fieldErrors).length > 0) {
+        applyServerErrors(form.setError, form.setFocus, fieldErrors);
         return;
       }
 
