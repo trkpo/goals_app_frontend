@@ -4,12 +4,14 @@ import {
   getMockProfile,
   getMockUser,
   hasValidMockAccessToken,
+  isMockEmailTaken,
   setMockPassword,
+  setMockPendingEmail,
   updateMockProfile,
   verifyMockPassword,
 } from '../db';
 import { getMockScenario } from '../scenarios';
-import { API, errorResponse, passwordPattern, readJson } from './utils';
+import { API, emailPattern, errorResponse, passwordPattern, readJson } from './utils';
 
 const avatars = Array.from({ length: 16 }, (_, index) => {
   const avatarId = `avatar_${String(index + 1).padStart(2, '0')}`;
@@ -68,6 +70,25 @@ export const profileHandlers = [
     }
 
     const patch: { nickname?: string; avatar_id?: string } = {};
+
+    if (typeof body.email === 'string') {
+      const email = body.email.trim();
+      const currentEmail = getMockProfile().email;
+
+      if (!emailPattern.test(email)) {
+        return errorResponse(400, 'INVALID_EMAIL', 'Некорректный адрес', 'email');
+      }
+
+      if (email.toLowerCase() !== currentEmail.toLowerCase()) {
+        if (isMockEmailTaken(email)) {
+          return errorResponse(409, 'EMAIL_TAKEN', 'Этот e-mail уже зарегистрирован', 'email');
+        }
+
+        setMockPendingEmail(email);
+      }
+
+      return HttpResponse.json(getMockProfile());
+    }
 
     if (typeof body.nickname === 'string') {
       const nickname = body.nickname.trim();
