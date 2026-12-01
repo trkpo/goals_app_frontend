@@ -1,0 +1,253 @@
+import { useMemo, useState } from 'react';
+import { useGoals, type GoalStatusFilter, type GoalsSort } from '@/features/goals/api/useGoals';
+import { useNotificationSettings } from '@/features/notifications/api/useNotificationSettings';
+import { useNotifications } from '@/features/notifications/api/useNotifications';
+import { useSetNotificationActivity } from '@/features/notifications/api/useSetNotificationActivity';
+import { useUpdateNotificationSettings } from '@/features/notifications/api/useUpdateNotificationSettings';
+import { toApiFailure } from '@/shared/api/errors';
+import {
+  Badge,
+  Banner,
+  Card,
+  EmptyState,
+  FormError,
+  Input,
+  PageLoader,
+  SettingsRow,
+  Switch,
+  Toolbar,
+} from '@/shared/components';
+import styles from './RemindersPage.module.css';
+
+const ACTIVE_FILTER: GoalStatusFilter = 'active';
+const DEFAULT_SORT: GoalsSort = 'created_desc';
+
+interface ReminderState {
+  enabled: boolean;
+  days: number;
+}
+
+const formatDate = (value: string | Date) =>
+  new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(value));
+
+const formatDateTime = (value: string) =>
+  new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(value));
+
+const reminderDate = (createdAt: string, days: number) =>
+  new Date(new Date(createdAt).getTime() + days * 24 * 60 * 60 * 1000);
+
+const EMAIL_STATUS_LABELS: Record<string, string> = {
+  sent: 'Письмо отправлено',
+  failed: 'Письмо не отправлено',
+  not_requested: 'Без e-mail',
+};
+
+export const RemindersPage = () => {
+  const settingsQuery = useNotificationSettings();
+  const notificationsQuery = useNotifications();
+  const updateSettings = useUpdateNotificationSettings();
+  const setActivity = useSetNotificationActivity();
+  const goals = useGoals({ status: ACTIVE_FILTER, sort: DEFAULT_SORT });
+  const [reminders, setReminders] = useState<Record<string, ReminderState>>({});
+  const [error, setError] = useState<string>();
+
+  const activeGoals = useMemo(
+    () => goals.data?.pages.flatMap((page) => page.items) ?? [],
+    [goals.data?.pages],
+  );
+
+  const notifications = notificationsQuery.data?.items ?? [];
+  const hasEmailError = notifications.some((item) => item.email_status === 'failed');
+  const goalTitles = new Map(activeGoals.map((goal) => [goal.goal_id, goal.title]));
+
+  const saveReminder = async (goalId: string, next: ReminderState) => {
+    setError(undefined);
+
+    try {
+      await setActivity.mutateAsync({
+        goal_id: goalId,
+        enabled: next.enabled,
+        remind_after_days: next.days,
+      });
+    } catch (mutationError) {
+      setError(toApiFailure(mutationError).message);
+    }
+  };
+
+  const toggleReminder = (goalId: string, enabled: boolean) => {
+    const current = reminders[goalId] ?? {
+      enabled: true,
+      days: settingsQuery.data?.default_remind_after_days ?? 7,
+    };
+    const next = { ...current, enabled };
+    setReminders((state) => ({ ...state, [goalId]: next }));
+    void saveReminder(goalId, next);
+  };
+
+  const changeDays = (goalId: string, days: number) => {
+    const current = reminders[goalId] ?? {
+      enabled: true,
+      days: settingsQuery.data?.default_remind_after_days ?? 7,
+    };
+    setReminders((state) => ({ ...state, [goalId]: { ...current, days } }));
+  };
+
+  const updateEmailDuplicate = async (enabled: boolean) => {
+    setError(undefined);
+
+    try {
+      await updateSettings.mutateAsync({ email_duplicate_enabled: enabled });
+    } catch (mutationError) {
+      setError(toApiFailure(mutationError).message);
+    }
+  };
+
+  if (settingsQuery.isLoading || goals.isLoading) {
+    return <PageLoader />;
+  }
+
+  if (settingsQuery.isError || goals.isError) {
+    return <FormError message={toApiFailure(settingsQuery.error ?? goals.error).message} />;
+  }
+
+  return (
+    <div className={styles.page}>
+      <Toolbar>
+        <div>
+          <h1 className={styles.title}>Напоминания</h1>
+          <p className={styles.subtitle}>Срабатывают однократно и только для активных целей.</p>
+        </div>
+      </Toolbar>
+
+      <FormError message={error} />
+
+      <Card>
+        <SettingsRow
+          title="Дублировать напоминания на e-mail"
+          description="По умолчанию выключено. Письмо содержит заголовок цели и ссылку."
+          action={
+            <Switch
+              label="Дублировать напоминания на e-mail"
+              checked={settingsQuery.data?.email_duplicate_enabled ?? false}
+              disabled={updateSettings.isPending}
+              onChange={(event) => {
+                void updateEmailDuplicate(event.target.checked);
+              }}
+            />
+          }
+        />
+        {hasEmailError ? (
+          <Banner className={styles.banner} variant="warning">
+            Не удалось отправить письмо. Уведомление в веб-приложении сохранено, повторная отправка
+            e-mail не выполняется.
+          </Banner>
+        ) : null}
+      </Card>
+
+      {activeGoals.length === 0 ? (
+        <EmptyState
+          title="Нет активных целей"
+          description="Напоминания появятся, когда у вас будут активные цели."
+        />
+      ) : (
+        <Card className={styles.list}>
+          {activeGoals.map((goal) => {
+            const reminder = reminders[goal.goal_id] ?? {
+              enabled: true,
+              days: settingsQuery.data?.default_remind_after_days ?? 7,
+            };
+            const nextDate = reminderDate(goal.created_at, reminder.days);
+
+            return (
+              <div className={styles.row} key={goal.goal_id}>
+                <div className={styles.main}>
+                  <div className={styles.rowTitle}>
+                    {goal.title} <Badge variant="active">Активен</Badge>
+                  </div>
+                  <div className={styles.meta}>
+                    {reminder.enabled
+                      ? `Создана ${formatDate(goal.created_at)} · напомнить ${formatDate(nextDate)}`
+                      : 'Напоминание отключено'}
+                  </div>
+                </div>
+                <div className={styles.controls}>
+                  <div className={styles.days}>
+                    Через
+                    <Input
+                      className={styles.daysInput}
+                      type="number"
+                      min={1}
+                      max={365}
+                      aria-label={`Напомнить через дней для ${goal.title}`}
+                      value={reminder.days}
+                      disabled={!reminder.enabled || setActivity.isPending}
+                      onChange={(event) => {
+                        changeDays(goal.goal_id, Number(event.target.value));
+                      }}
+                      onBlur={() => {
+                        if (reminder.enabled) {
+                          void saveReminder(goal.goal_id, reminder);
+                        }
+                      }}
+                    />
+                    дн.
+                  </div>
+                  <Switch
+                    label={`Напоминание для ${goal.title}`}
+                    checked={reminder.enabled}
+                    disabled={setActivity.isPending}
+                    onChange={(event) => {
+                      toggleReminder(goal.goal_id, event.target.checked);
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </Card>
+      )}
+
+      <Card>
+        <h2 className={styles.sectionTitle}>История уведомлений</h2>
+        {notifications.length === 0 ? (
+          <p className={styles.meta}>Уведомлений пока нет.</p>
+        ) : (
+          <div className={styles.history}>
+            {notifications.map((item) => (
+              <div className={styles.historyRow} key={item.notification_id}>
+                <div>
+                  <div className={styles.historyTitle}>
+                    {goalTitles.get(item.goal_id) ?? 'Цель'}
+                  </div>
+                  <div className={styles.meta}>
+                    Запланировано: {formatDateTime(item.scheduled_at)}
+                    {item.delivered_at
+                      ? ` · доставлено: ${formatDateTime(item.delivered_at)}`
+                      : ' · ожидает отправки'}
+                  </div>
+                </div>
+                <span
+                  className={
+                    item.email_status === 'failed' ? styles.emailFailed : styles.emailStatus
+                  }
+                >
+                  {EMAIL_STATUS_LABELS[item.email_status]}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+};
