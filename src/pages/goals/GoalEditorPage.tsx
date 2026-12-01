@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useCreateGoal } from '@/features/goals/api/useCreateGoal';
 import { useGoal } from '@/features/goals/api/useGoal';
 import { useUpdateGoal } from '@/features/goals/api/useUpdateGoal';
+import { useUpdateGoalStatus } from '@/features/goals/api/useUpdateGoalStatus';
 import { toApiFailure, getFieldErrors } from '@/shared/api/errors';
 import type { components } from '@/shared/api/schema';
 import {
@@ -87,6 +88,7 @@ const GoalEditorForm = ({ goal }: { goal?: Goal }) => {
   const navigate = useNavigate();
   const createGoal = useCreateGoal();
   const updateGoal = useUpdateGoal(goal?.goal_id ?? '');
+  const updateStatus = useUpdateGoalStatus(goal?.goal_id ?? '');
   const updateGoalRef = useRef(updateGoal.mutateAsync);
   updateGoalRef.current = updateGoal.mutateAsync;
   const [formError, setFormError] = useState<string>();
@@ -132,6 +134,18 @@ const GoalEditorForm = ({ goal }: { goal?: Goal }) => {
     };
   }, [form, goal]);
 
+  const handleFailure = (error: unknown) => {
+    const failure = toApiFailure(error);
+    const fieldErrors = normalizeFieldErrors(getFieldErrors(failure));
+
+    if (Object.keys(fieldErrors).length > 0) {
+      applyServerErrors(form.setError, form.setFocus, fieldErrors);
+      return;
+    }
+
+    setFormError(failure.message);
+  };
+
   const save = (publish: boolean) =>
     form.handleSubmit(async (values) => {
       setFormError(undefined);
@@ -149,17 +163,25 @@ const GoalEditorForm = ({ goal }: { goal?: Goal }) => {
         });
         void navigate(`/goals/${created.goal_id}`);
       } catch (error) {
-        const failure = toApiFailure(error);
-        const fieldErrors = normalizeFieldErrors(getFieldErrors(failure));
-
-        if (Object.keys(fieldErrors).length > 0) {
-          applyServerErrors(form.setError, form.setFocus, fieldErrors);
-          return;
-        }
-
-        setFormError(failure.message);
+        handleFailure(error);
       }
     });
+
+  const publishDraft = form.handleSubmit(async (values) => {
+    if (!goal) {
+      return;
+    }
+
+    setFormError(undefined);
+
+    try {
+      await updateGoal.mutateAsync(toPayload(values));
+      await updateStatus.mutateAsync({ status: 'active' });
+      void navigate(`/goals/${goal.goal_id}`);
+    } catch (error) {
+      handleFailure(error);
+    }
+  });
 
   const title = goal ? 'Редактирование цели' : 'Новая цель';
 
@@ -288,7 +310,18 @@ const GoalEditorForm = ({ goal }: { goal?: Goal }) => {
               >
                 {goal ? 'Сохранить' : 'Сохранить черновик'}
               </Button>
-              {goal ? null : (
+              {goal ? (
+                goal.status === 'draft' ? (
+                  <Button
+                    isLoading={updateStatus.isPending || updateGoal.isPending}
+                    onClick={() => {
+                      void publishDraft();
+                    }}
+                  >
+                    Опубликовать
+                  </Button>
+                ) : null
+              ) : (
                 <Button
                   onClick={() => {
                     void save(true)();
