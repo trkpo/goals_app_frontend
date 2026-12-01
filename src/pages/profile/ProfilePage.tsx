@@ -30,6 +30,7 @@ import {
   PageLoader,
   PasswordInput,
   Row,
+  SettingsRow,
   StatGrid,
 } from '@/shared/components';
 import { applyServerErrors } from '@/shared/forms/applyServerErrors';
@@ -524,6 +525,46 @@ const PasswordCard = () => {
   );
 };
 
+const RemindersCard = () => {
+  const navigate = useNavigate();
+
+  return (
+    <Card>
+      <h2 className={styles.sectionTitle}>Напоминания</h2>
+      <SettingsRow
+        title="Список напоминаний по целям"
+        description="Настраивается по каждой цели отдельно"
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              void navigate('/reminders');
+            }}
+          >
+            Перейти
+          </Button>
+        }
+      />
+      <SettingsRow
+        title="Дублирование на e-mail"
+        description="Глобальная настройка профиля"
+        action={
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              void navigate('/reminders');
+            }}
+          >
+            Открыть
+          </Button>
+        }
+      />
+    </Card>
+  );
+};
+
 const DeleteAccountCard = () => {
   const navigate = useNavigate();
   const deleteAccount = useDeleteAccount();
@@ -638,6 +679,7 @@ export const ProfilePage = () => {
         avatarsUnavailable={avatarsQuery.isError}
       />
       <PasswordCard />
+      <RemindersCard />
       <DeleteAccountCard />
     </div>
   );
