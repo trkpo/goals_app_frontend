@@ -1,12 +1,17 @@
 import { http, HttpResponse } from 'msw';
 import {
+  activateMockGoal,
+  completeMockGoal,
   createMockGoal,
+  deleteMockGoal,
   findMockGoal,
   getMockGoals,
+  setMockGoalPublication,
   toGoalListItem,
   updateMockGoal,
 } from '../goalsDb';
-import { hasValidMockAccessToken } from '../db';
+import { addMockPublication } from '../feedDb';
+import { getMockUser, hasValidMockAccessToken } from '../db';
 import { getMockScenario } from '../scenarios';
 import { API, errorResponse, readJson } from './utils';
 
@@ -211,5 +216,116 @@ export const goalHandlers = [
     }
 
     return HttpResponse.json(updateMockGoal(goalId, patch));
+  }),
+  http.patch(`${API}/goals/:goalId/status`, async ({ request, params }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    if (!hasAccess(request)) {
+      return unauthorized();
+    }
+
+    const body = await readJson(request);
+    const goalId = String(params.goalId);
+    const goal = findMockGoal(goalId);
+
+    if (!goal) {
+      return notFound();
+    }
+
+    if (!body || (body.status !== 'active' && body.status !== 'completed')) {
+      return errorResponse(400, 'INVALID_STATUS', 'Некорректный статус');
+    }
+
+    if (goal.status === 'draft' && body.status === 'active') {
+      const updated = activateMockGoal(goalId);
+      return HttpResponse.json({
+        goal_id: goalId,
+        status: updated?.status ?? 'active',
+        updated_at: new Date().toISOString(),
+      });
+    }
+
+    if (goal.status !== 'active' || body.status !== 'completed') {
+      return errorResponse(409, 'INVALID_STATUS_TRANSITION', 'Недопустимый переход статуса');
+    }
+
+    const reflection = body.reflection as Record<string, unknown> | undefined;
+    const result = reflection?.result;
+    const selfScore = reflection?.self_score;
+    const factText = reflection?.fact_text;
+
+    if (
+      !reflection ||
+      (result !== 'came_true' && result !== 'partially' && result !== 'failed') ||
+      typeof selfScore !== 'number' ||
+      selfScore < 1 ||
+      selfScore > 10
+    ) {
+      return errorResponse(422, 'INVALID_SCORE', 'Укажите результат и самооценку от 1 до 10');
+    }
+
+    if (result !== 'came_true' && (typeof factText !== 'string' || factText.trim().length === 0)) {
+      return errorResponse(422, 'FACT_REQUIRED', 'Опишите, что получилось', 'fact_text');
+    }
+
+    const updated = completeMockGoal(goalId, {
+      result,
+      fact_text: typeof factText === 'string' ? factText.trim() : undefined,
+      self_score: selfScore,
+      publish_to_feed: reflection.publish_to_feed === true,
+    });
+
+    if (reflection.publish_to_feed === true && updated) {
+      const publication = addMockPublication(
+        goalId,
+        getMockUser().user_id,
+        updated.expected_result,
+      );
+      setMockGoalPublication(goalId, publication.publication_id);
+    }
+
+    return HttpResponse.json({
+      goal_id: goalId,
+      status: 'completed',
+      updated_at: new Date().toISOString(),
+      reflection: findMockGoal(goalId)?.reflection,
+    });
+  }),
+  http.delete(`${API}/goals/:goalId`, async ({ request, params }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    if (!hasAccess(request)) {
+      return unauthorized();
+    }
+
+    const body = await readJson(request);
+
+    if (!body || body.confirm !== true) {
+      return errorResponse(400, 'CONFIRM_REQUIRED', 'Подтвердите удаление цели');
+    }
+
+    const goalId = String(params.goalId);
+
+    if (!deleteMockGoal(goalId)) {
+      return notFound();
+    }
+
+    return new HttpResponse(null, { status: 204 });
   }),
 ];
