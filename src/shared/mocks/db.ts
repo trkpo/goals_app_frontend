@@ -11,6 +11,7 @@ const MOCK_USER: MockUser = {
 
 export const MOCK_USER_PASSWORD = 'Secret123';
 export const MOCK_EMAIL_CODE = '123456';
+export const MOCK_RESET_TOKEN = 'mock-reset-token';
 
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
@@ -22,6 +23,7 @@ interface MockAccount {
 
 const accounts = new Map<string, MockAccount>();
 let currentUser = MOCK_USER;
+let recoveryEmail: string | null = null;
 let refreshToken: string | null = MOCK_REFRESH_TOKEN;
 let accessToken: string | null = MOCK_ACCESS_TOKEN;
 let accessExpired = false;
@@ -69,6 +71,24 @@ export const authenticateMockUser = (email: string, password: string): MockLogin
   }
 
   return { status: 'ok', user: account.user };
+};
+
+export const setMockRecoveryEmail = (email: string) => {
+  recoveryEmail = normalizeEmail(email);
+};
+
+export const getMockRecoveryEmail = () => recoveryEmail;
+
+export const clearMockRecoveryEmail = () => {
+  recoveryEmail = null;
+};
+
+export const setMockPassword = (email: string, password: string) => {
+  const account = accounts.get(normalizeEmail(email));
+
+  if (account) {
+    account.password = password;
+  }
 };
 
 export const registerMockUser = (email: string, password: string) => {
@@ -142,6 +162,7 @@ export const clearMockSession = () => {
 export const resetMockDb = () => {
   resetAccounts();
   currentUser = MOCK_USER;
+  recoveryEmail = null;
   refreshToken = MOCK_REFRESH_TOKEN;
   accessToken = MOCK_ACCESS_TOKEN;
   accessExpired = false;
