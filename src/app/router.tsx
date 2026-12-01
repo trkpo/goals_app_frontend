@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-do
 import { LoginPage } from '@/pages/login/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { RecoveryPage } from '@/pages/recovery/RecoveryPage';
 import { RegisterPage } from '@/pages/register/RegisterPage';
 import { VerifyEmailPage } from '@/pages/verify-email/VerifyEmailPage';
@@ -89,12 +90,7 @@ export const appRoutes: RouteObject[] = [
               },
               {
                 path: 'profile',
-                element: (
-                  <PlaceholderPage
-                    title="Профиль"
-                    description="Экран профиля будет реализован в задаче #6."
-                  />
-                ),
+                element: <ProfilePage />,
               },
               {
                 path: 'reminders',
