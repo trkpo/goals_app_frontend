@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { createQueryClient } from '@/shared/api/queryClient';
+import { confirmMockEmail, registerMockUser } from '@/shared/mocks/db';
 import { LoginPage } from './LoginPage';
 
 const renderLoginPage = () =>
@@ -63,6 +64,23 @@ describe('LoginPage', () => {
 
     await user.type(screen.getByLabelText('E-mail'), 'user@example.com');
     await user.type(screen.getByLabelText('Пароль'), 'Secret123');
+    await user.click(screen.getByRole('button', { name: 'Войти' }));
+
+    expect(await screen.findByText('Goals page')).toBeInTheDocument();
+  });
+
+  it('rejects login until the email is confirmed', async () => {
+    const user = userEvent.setup();
+    registerMockUser('new@example.com', 'Secret123');
+    renderLoginPage();
+
+    await user.type(screen.getByLabelText('E-mail'), 'new@example.com');
+    await user.type(screen.getByLabelText('Пароль'), 'Secret123');
+    await user.click(screen.getByRole('button', { name: 'Войти' }));
+
+    expect(await screen.findByText('Пользователь с таким e-mail не найден')).toBeInTheDocument();
+
+    confirmMockEmail('new@example.com');
     await user.click(screen.getByRole('button', { name: 'Войти' }));
 
     expect(await screen.findByText('Goals page')).toBeInTheDocument();
