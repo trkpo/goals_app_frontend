@@ -4,6 +4,7 @@ export type Goal = components['schemas']['Goal'];
 export type GoalCreateRequest = components['schemas']['GoalCreateRequest'];
 export type GoalUpdateRequest = components['schemas']['GoalUpdateRequest'];
 export type GoalListItem = components['schemas']['GoalListItem'];
+export type ReflectionInput = components['schemas']['ReflectionInput'];
 export type MockGoal = Goal & { average_self_score: number | null };
 
 const MOCK_GOALS: MockGoal[] = [
@@ -158,6 +159,62 @@ export const updateMockGoal = (goalId: string, patch: GoalUpdateRequest) => {
   const updated: MockGoal = { ...goal, ...patch };
   goals = goals.map((item) => (item.goal_id === goalId ? updated : item));
   return updated;
+};
+
+export const activateMockGoal = (goalId: string) => {
+  const goal = findMockGoal(goalId);
+
+  if (!goal) {
+    return null;
+  }
+
+  const updated: MockGoal = { ...goal, status: 'active' };
+  goals = goals.map((item) => (item.goal_id === goalId ? updated : item));
+  return updated;
+};
+
+export const completeMockGoal = (goalId: string, reflection: ReflectionInput) => {
+  const goal = findMockGoal(goalId);
+
+  if (!goal) {
+    return null;
+  }
+
+  const updated: MockGoal = {
+    ...goal,
+    status: 'completed',
+    reflection: {
+      result: reflection.result,
+      fact_text: reflection.fact_text ?? null,
+      self_score: reflection.self_score,
+      reflected_at: new Date().toISOString(),
+      publication_id: null,
+    },
+    average_self_score: reflection.self_score,
+  };
+  goals = goals.map((item) => (item.goal_id === goalId ? updated : item));
+  return updated;
+};
+
+export const setMockGoalPublication = (goalId: string, publicationId: string) => {
+  const goal = findMockGoal(goalId);
+
+  if (!goal || !goal.reflection) {
+    return null;
+  }
+
+  const updated: MockGoal = {
+    ...goal,
+    reflection: { ...goal.reflection, publication_id: publicationId },
+  };
+  goals = goals.map((item) => (item.goal_id === goalId ? updated : item));
+  return updated;
+};
+
+export const deleteMockGoal = (goalId: string) => {
+  const exists = Boolean(findMockGoal(goalId));
+  goals = goals.filter((goal) => goal.goal_id !== goalId);
+  return exists;
 };
 
 export const toGoalListItem = (goal: MockGoal): GoalListItem => ({
