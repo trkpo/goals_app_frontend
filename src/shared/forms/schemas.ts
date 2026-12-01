@@ -4,6 +4,7 @@ export const REQUIRED_MESSAGE = 'Заполните поле';
 export const EMAIL_MESSAGE = 'Некорректный адрес';
 export const PASSWORD_MESSAGE =
   'Пароль: 8–32 символа ASCII, минимум одна цифра и одна заглавная буква';
+export const NICKNAME_MESSAGE = 'Никнейм должен быть от 2 до 30 символов';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ASCII_PATTERN = /^[\x21-\x7e]+$/;
@@ -25,6 +26,8 @@ export const passwordSchema = z
   .regex(ASCII_PATTERN, PASSWORD_MESSAGE)
   .regex(DIGIT_PATTERN, PASSWORD_MESSAGE)
   .regex(UPPERCASE_PATTERN, PASSWORD_MESSAGE);
+
+export const nicknameSchema = z.string().trim().min(2, NICKNAME_MESSAGE).max(30, NICKNAME_MESSAGE);
 
 export const requiredText = (maxLength?: number) => {
   const schema = z.string().trim().min(1, REQUIRED_MESSAGE);

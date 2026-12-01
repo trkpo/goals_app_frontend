@@ -21,9 +21,27 @@ const NO_REFRESH_PREFIXES = [
   '/api/v1/identity/email/',
 ];
 
+const PASSWORD_CHANGE_PATH = '/api/v1/profiles/me/password';
+
 const shouldRefreshOnUnauthorized = (url: string) => {
   const pathname = new URL(url, 'http://localhost').pathname;
   return !NO_REFRESH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+};
+
+const isPasswordChangeRequest = (url: string) =>
+  new URL(url, 'http://localhost').pathname === PASSWORD_CHANGE_PATH;
+
+const isInvalidPasswordResponse = async (response: Response) => {
+  if (!response.headers.get('Content-Type')?.includes('application/json')) {
+    return false;
+  }
+
+  try {
+    const payload = (await response.clone().json()) as { code?: string };
+    return payload.code === 'INVALID_PASSWORD';
+  } catch {
+    return false;
+  }
 };
 
 const createRefreshErrorResponse = (failure: ApiFailure) => {
@@ -96,6 +114,10 @@ export const createApiClient = (options: ApiClientOptions) => {
         return response;
       }
 
+      if (isPasswordChangeRequest(request.url) && (await isInvalidPasswordResponse(response))) {
+        return response;
+      }
+
       const currentToken = options.getAccessToken?.() ?? null;
       const outcome: RefreshOutcome =
         currentToken === sent.token ? await refresh() : { status: 'refreshed' };
@@ -117,7 +139,10 @@ export const createApiClient = (options: ApiClientOptions) => {
 
       const retried = await fetch(sent.copy);
 
-      if (retried.status === 401) {
+      if (
+        retried.status === 401 &&
+        !(isPasswordChangeRequest(request.url) && (await isInvalidPasswordResponse(retried)))
+      ) {
         options.onSessionExpired?.();
       }
 

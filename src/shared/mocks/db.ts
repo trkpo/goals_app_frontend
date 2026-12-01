@@ -1,12 +1,27 @@
 import type { components } from '@/shared/api/schema';
 
 export type MockUser = components['schemas']['CurrentUser'];
+export type MockProfile = components['schemas']['MyProfile'];
 
 const MOCK_USER: MockUser = {
   user_id: '550e8400-e29b-41d4-a716-446655440000',
   email: 'user@example.com',
   email_confirmed: true,
   created_at: '2026-10-19T18:00:00Z',
+};
+
+const MOCK_PROFILE: MockProfile = {
+  user_id: MOCK_USER.user_id,
+  nickname: 'Марина К.',
+  email: MOCK_USER.email,
+  email_visible_to_others: false,
+  avatar_id: 'avatar_03',
+  registered_at: MOCK_USER.created_at,
+  stats: {
+    goals_created: 12,
+    results_published: 5,
+    average_self_score: 7.4,
+  },
 };
 
 export const MOCK_USER_PASSWORD = 'Secret123';
@@ -23,6 +38,7 @@ interface MockAccount {
 
 const accounts = new Map<string, MockAccount>();
 let currentUser = MOCK_USER;
+let profile: MockProfile = MOCK_PROFILE;
 let recoveryEmail: string | null = null;
 let refreshToken: string | null = MOCK_REFRESH_TOKEN;
 let accessToken: string | null = MOCK_ACCESS_TOKEN;
@@ -89,6 +105,26 @@ export const setMockPassword = (email: string, password: string) => {
   if (account) {
     account.password = password;
   }
+};
+
+export const verifyMockPassword = (email: string, password: string) => {
+  const account = accounts.get(normalizeEmail(email));
+  return Boolean(account) && account?.password === password;
+};
+
+export const getMockProfile = () => profile;
+
+export const updateMockProfile = (
+  patch: Partial<Pick<MockProfile, 'nickname' | 'avatar_id' | 'email'>>,
+) => {
+  profile = { ...profile, ...patch };
+  return profile;
+};
+
+export const deleteMockAccount = () => {
+  accounts.delete(normalizeEmail(currentUser.email));
+  recoveryEmail = null;
+  clearMockSession();
 };
 
 export const registerMockUser = (email: string, password: string) => {
@@ -162,6 +198,7 @@ export const clearMockSession = () => {
 export const resetMockDb = () => {
   resetAccounts();
   currentUser = MOCK_USER;
+  profile = MOCK_PROFILE;
   recoveryEmail = null;
   refreshToken = MOCK_REFRESH_TOKEN;
   accessToken = MOCK_ACCESS_TOKEN;
