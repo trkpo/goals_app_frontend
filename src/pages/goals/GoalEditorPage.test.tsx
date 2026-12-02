@@ -149,6 +149,7 @@ describe('GoalEditorPage', () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+    expect(screen.queryByText('Сохранение…')).not.toBeInTheDocument();
   });
 
   it('publishes a draft goal', async () => {

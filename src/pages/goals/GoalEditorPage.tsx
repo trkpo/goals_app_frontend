@@ -150,6 +150,7 @@ const GoalEditorForm = ({
             if (latest) {
               resetRef.current(toFormValues(latest));
             }
+            setAutosaveState('idle');
             return;
           }
 

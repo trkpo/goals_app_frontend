@@ -37,32 +37,11 @@ export const updateMockNotificationSettings = (patch: Partial<NotificationSettin
 export const getMockNotifications = () => notifications;
 
 export const setMockGoalReminder = (goalId: string, enabled: boolean, remindAfterDays: number) => {
-  const goal = findMockGoal(goalId);
-
-  if (!goal) {
+  if (!findMockGoal(goalId)) {
     return null;
   }
 
-  notifications = notifications.filter((item) => item.goal_id !== goalId);
-
-  if (!enabled) {
-    return { goal_id: goalId, enabled: false, remind_after_days: remindAfterDays };
-  }
-
-  const scheduledAt = new Date(
-    new Date(goal.created_at).getTime() + remindAfterDays * 24 * 60 * 60 * 1000,
-  ).toISOString();
-
-  notifications = [
-    {
-      notification_id: crypto.randomUUID(),
-      goal_id: goalId,
-      scheduled_at: scheduledAt,
-      delivered_at: null,
-      email_status: settings.email_duplicate_enabled ? 'sent' : 'not_requested',
-    },
-    ...notifications,
-  ];
-
-  return { goal_id: goalId, enabled: true, remind_after_days: remindAfterDays };
+  // Backend stores reminder activity separately from the notification history:
+  // enabling or disabling a reminder must not remove delivered notifications.
+  return { goal_id: goalId, enabled, remind_after_days: remindAfterDays };
 };

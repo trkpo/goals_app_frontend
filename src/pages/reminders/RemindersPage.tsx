@@ -45,12 +45,18 @@ const deriveReminder = (
     return { enabled: true, days: defaultDays };
   }
 
+  if (notification.delivered_at !== null) {
+    // Backend disables the reminder after delivery and does not expose its
+    // per-goal interval, so only the default interval is known here.
+    return { enabled: false, days: defaultDays };
+  }
+
   const days = Math.round(
     (new Date(notification.scheduled_at).getTime() - new Date(goal.created_at).getTime()) / DAY_MS,
   );
 
   return {
-    enabled: notification.delivered_at === null,
+    enabled: true,
     days: isValidDays(days) ? days : defaultDays,
   };
 };
@@ -107,11 +113,19 @@ export const RemindersPage = () => {
     setError(undefined);
 
     try {
-      await setActivity.mutateAsync({
+      const saved = await setActivity.mutateAsync({
         goal_id: goalId,
         enabled: next.enabled,
         remind_after_days: next.days,
       });
+
+      setOverrides((state) => ({
+        ...state,
+        [goalId]: {
+          enabled: saved.enabled,
+          days: saved.remind_after_days ?? next.days,
+        },
+      }));
     } catch (mutationError) {
       setError(toApiFailure(mutationError).message);
     }
