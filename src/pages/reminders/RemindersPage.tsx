@@ -42,7 +42,7 @@ const deriveReminder = (
   const notification = notifications.find((item) => item.goal_id === goal.goal_id);
 
   if (!notification) {
-    return { enabled: false, days: defaultDays };
+    return { enabled: true, days: defaultDays };
   }
 
   const days = Math.round(
@@ -50,7 +50,7 @@ const deriveReminder = (
   );
 
   return {
-    enabled: true,
+    enabled: notification.delivered_at === null,
     days: isValidDays(days) ? days : defaultDays,
   };
 };
