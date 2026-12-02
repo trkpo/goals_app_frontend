@@ -1,11 +1,14 @@
 import { http, HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema';
 import {
+  confirmMockPendingEmail,
   deleteMockAccount,
   getMockProfile,
+  getMockProfileEtag,
   getMockUser,
   hasValidMockAccessToken,
   isMockEmailTaken,
+  MOCK_EMAIL_CODE,
   setMockPassword,
   setMockPendingEmail,
   updateMockProfile,
@@ -83,7 +86,9 @@ export const profileHandlers = [
       return unauthorized();
     }
 
-    return HttpResponse.json(getMockProfile());
+    return HttpResponse.json(getMockProfile(), {
+      headers: { ETag: getMockProfileEtag(), 'Cache-Control': 'no-store' },
+    });
   }),
   http.patch(`${API}/profiles/me`, async ({ request }) => {
     const scenario = getMockScenario();
@@ -98,6 +103,24 @@ export const profileHandlers = [
 
     if (!hasAccess(request)) {
       return unauthorized();
+    }
+
+    const ifMatch = request.headers.get('If-Match');
+
+    if (!ifMatch) {
+      return errorResponse(428, 'PRECONDITION_REQUIRED', 'Передайте If-Match с версией профиля');
+    }
+
+    if (ifMatch !== getMockProfileEtag()) {
+      return HttpResponse.json(
+        {
+          code: 'VERSION_CONFLICT',
+          message: 'Данные уже изменены, обновите страницу',
+          field: null,
+          request_id: 'mock-request-id',
+        },
+        { status: 409, headers: { ETag: getMockProfileEtag() } },
+      );
     }
 
     const body = await readJson(request);
@@ -124,7 +147,9 @@ export const profileHandlers = [
         setMockPendingEmail(email);
       }
 
-      return HttpResponse.json(getMockProfile());
+      return HttpResponse.json(getMockProfile(), {
+        headers: { ETag: getMockProfileEtag() },
+      });
     }
 
     if (typeof body.nickname === 'string') {
@@ -145,7 +170,44 @@ export const profileHandlers = [
       patch.avatar_id = body.avatar_id;
     }
 
-    return HttpResponse.json(updateMockProfile(patch));
+    return HttpResponse.json(updateMockProfile(patch), {
+      headers: { ETag: getMockProfileEtag() },
+    });
+  }),
+  http.post(`${API}/profiles/me/email/confirm`, async ({ request }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    if (!hasAccess(request)) {
+      return unauthorized();
+    }
+
+    const body = await readJson(request);
+
+    if (!body || typeof body.code !== 'string') {
+      return errorResponse(400, 'REQUIRED_FIELD', 'Заполните поле', 'code');
+    }
+
+    if (body.code !== MOCK_EMAIL_CODE) {
+      return errorResponse(422, 'INVALID_CODE', 'Код подтверждения некорректный', 'code');
+    }
+
+    const confirmed = confirmMockPendingEmail();
+
+    if (!confirmed) {
+      return errorResponse(422, 'INVALID_CODE', 'Код подтверждения некорректный', 'code');
+    }
+
+    return HttpResponse.json(confirmed, {
+      headers: { ETag: getMockProfileEtag() },
+    });
   }),
   http.put(`${API}/profiles/me/password`, async ({ request }) => {
     const scenario = getMockScenario();

@@ -5,10 +5,9 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { useConfirmEmail } from '@/features/auth/api/useConfirmEmail';
-import { useResendEmailCode } from '@/features/auth/api/useResendEmailCode';
 import { useAvatars } from '@/features/profile/api/useAvatars';
 import { useChangePassword } from '@/features/profile/api/useChangePassword';
+import { useConfirmProfileEmail } from '@/features/profile/api/useConfirmProfileEmail';
 import { useDeleteAccount } from '@/features/profile/api/useDeleteAccount';
 import { useMyProfile } from '@/features/profile/api/useMyProfile';
 import { useUpdateProfile, type UpdateProfileInput } from '@/features/profile/api/useUpdateProfile';
@@ -100,11 +99,10 @@ const normalizePasswordErrors = (fieldErrors: Record<string, string>) => {
   return normalized;
 };
 
-const EmailCard = ({ profile }: { profile: Profile }) => {
+const EmailCard = ({ profile, etag }: { profile: Profile; etag: string }) => {
   const queryClient = useQueryClient();
-  const updateProfile = useUpdateProfile();
-  const confirmEmail = useConfirmEmail();
-  const resendCode = useResendEmailCode();
+  const updateProfile = useUpdateProfile(etag);
+  const confirmEmail = useConfirmProfileEmail();
   const [pendingEmail, setPendingEmail] = useState<string>();
   const [editing, setEditing] = useState(false);
   const [code, setCode] = useState('');
@@ -172,6 +170,10 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
         return;
       }
 
+      if (failure.code === 'VERSION_CONFLICT' || failure.code === 'PRECONDITION_REQUIRED') {
+        void queryClient.invalidateQueries({ queryKey: profileKeys.me });
+      }
+
       setFormError(failure.message);
 
       if (failure.retryAfter) {
@@ -189,7 +191,7 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
     setFormError(undefined);
 
     try {
-      await confirmEmail.mutateAsync({ email: pendingEmail, code });
+      await confirmEmail.mutateAsync(code);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: profileKeys.me }),
         queryClient.invalidateQueries({ queryKey: authKeys.currentUser }),
@@ -224,7 +226,7 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
     setFormError(undefined);
 
     try {
-      await resendCode.mutateAsync(pendingEmail);
+      await updateProfile.mutateAsync({ email: pendingEmail });
       setSecondsLeft(RESEND_DELAY_SECONDS);
     } catch (error) {
       const failure = toApiFailure(error);
@@ -291,8 +293,8 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
           <Button
             variant="link"
             className={styles.resend}
-            disabled={secondsLeft > 0 || resendCode.isPending}
-            isLoading={resendCode.isPending}
+            disabled={secondsLeft > 0 || updateProfile.isPending}
+            isLoading={updateProfile.isPending}
             onClick={() => {
               void handleResend();
             }}
@@ -355,6 +357,7 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
 
 interface ProfileEditorProps {
   profile: Profile;
+  etag: string;
   avatars: number[];
   avatarUrls: Record<number, string>;
   avatarsUnavailable: boolean;
@@ -362,11 +365,13 @@ interface ProfileEditorProps {
 
 const ProfileEditor = ({
   profile,
+  etag,
   avatars,
   avatarUrls,
   avatarsUnavailable,
 }: ProfileEditorProps) => {
-  const updateProfile = useUpdateProfile();
+  const queryClient = useQueryClient();
+  const updateProfile = useUpdateProfile(etag);
   const cooldown = useRetryCooldown();
   const [selectedAvatar, setSelectedAvatar] = useState(() => avatarNumber(profile.avatar_id));
   const [success, setSuccess] = useState<string>();
@@ -388,7 +393,9 @@ const ProfileEditor = ({
     }
 
     try {
-      await updateProfile.mutateAsync(payload);
+      const saved = await updateProfile.mutateAsync(payload);
+      form.reset({ nickname: saved.profile.nickname });
+      setSelectedAvatar(avatarNumber(saved.profile.avatar_id));
       setSuccess('Профиль сохранён');
     } catch (error) {
       const failure = toApiFailure(error);
@@ -402,6 +409,10 @@ const ProfileEditor = ({
       if (fieldErrors.avatar_id) {
         setFormError(fieldErrors.avatar_id);
         return;
+      }
+
+      if (failure.code === 'VERSION_CONFLICT' || failure.code === 'PRECONDITION_REQUIRED') {
+        void queryClient.invalidateQueries({ queryKey: profileKeys.me });
       }
 
       setFormError(failure.message);
@@ -662,11 +673,11 @@ export const ProfilePage = () => {
     return <PageLoader />;
   }
 
-  const profile = profileQuery.data;
+  const { profile, etag } = profileQuery.data;
   const avatars = avatarsQuery.data?.items.map((item) => avatarNumber(item.avatar_id)) ?? [];
   const avatarUrls = (avatarsQuery.data?.items ?? []).reduce<Record<number, string>>(
     (acc, item) => {
-      const url = avatarUrl(item.avatar_id);
+      const url = item.url || avatarUrl(item.avatar_id);
 
       if (url) {
         acc[avatarNumber(item.avatar_id)] = url;
@@ -703,9 +714,10 @@ export const ProfilePage = () => {
           { label: 'Средняя самооценка', value: formatScore(profile.stats.average_self_score) },
         ]}
       />
-      <EmailCard profile={profile} />
+      <EmailCard profile={profile} etag={etag ?? ''} />
       <ProfileEditor
         profile={profile}
+        etag={etag ?? ''}
         avatars={avatars}
         avatarUrls={avatarUrls}
         avatarsUnavailable={avatarsQuery.isError}

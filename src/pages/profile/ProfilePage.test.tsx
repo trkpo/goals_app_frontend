@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sessionStore } from '@/features/auth/model/sessionStore';
 import { createQueryClient } from '@/shared/api/queryClient';
+import { getMockProfile, getMockProfileEtag } from '@/shared/mocks/db';
 import { server } from '@/shared/mocks/server';
 import { ProfilePage } from './ProfilePage';
 
@@ -57,6 +58,56 @@ describe('ProfilePage', () => {
 
     expect(await screen.findByText('Профиль сохранён')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Новый ник' })).toBeInTheDocument();
+  });
+
+  it('sends If-Match with the current profile version', async () => {
+    let requestVersion: string | null = null;
+
+    server.use(
+      http.patch('*/api/v1/profiles/me', ({ request }) => {
+        requestVersion = request.headers.get('If-Match');
+        return HttpResponse.json(getMockProfile(), {
+          headers: { ETag: getMockProfileEtag() },
+        });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    const input = await screen.findByLabelText('Никнейм');
+    await user.clear(input);
+    await user.type(input, 'Версионный ник');
+    await user.click(screen.getByRole('button', { name: 'Сохранить' }));
+
+    expect(await screen.findByText('Профиль сохранён')).toBeInTheDocument();
+    expect(requestVersion).toBe(getMockProfileEtag());
+  });
+
+  it('shows a conflict when the profile version is stale', async () => {
+    server.use(
+      http.patch('*/api/v1/profiles/me', () =>
+        HttpResponse.json(
+          {
+            code: 'VERSION_CONFLICT',
+            message: 'Данные уже изменены, обновите страницу',
+            field: null,
+            request_id: 'mock-request-id',
+          },
+          { status: 409, headers: { ETag: getMockProfileEtag() } },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    const input = await screen.findByLabelText('Никнейм');
+    await user.clear(input);
+    await user.type(input, 'Конфликтный ник');
+    await user.click(screen.getByRole('button', { name: 'Сохранить' }));
+
+    expect(await screen.findByText('Данные уже изменены, обновите страницу')).toBeInTheDocument();
   });
 
   it('validates the nickname length', async () => {
