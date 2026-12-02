@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AvatarPicker } from './AvatarPicker/AvatarPicker';
+import { Avatar } from './Avatar/Avatar';
 import { Badge } from './Badge/Badge';
 import { Checkbox } from './Checkbox/Checkbox';
 import { Chip } from './Chip/Chip';
@@ -108,5 +109,16 @@ describe('shared components', () => {
     await user.click(screen.getByRole('button', { name: 'Аватар 2' }));
 
     expect(onChange).toHaveBeenCalledWith(2);
+  });
+
+  it('renders an avatar image from the backend', () => {
+    const { container } = render(
+      <Avatar avatarId={1} src="/api/v1/profiles/avatars/avatar_01" label="Пользователь" />,
+    );
+
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      '/api/v1/profiles/avatars/avatar_01',
+    );
   });
 });

@@ -35,6 +35,7 @@ import {
 } from '@/shared/components';
 import { applyServerErrors } from '@/shared/forms/applyServerErrors';
 import { formatCooldown, useRetryCooldown } from '@/shared/lib/useRetryCooldown';
+import { avatarUrl } from '@/shared/lib/avatarUrl';
 import {
   emailSchema,
   NICKNAME_MESSAGE,
@@ -355,10 +356,16 @@ const EmailCard = ({ profile }: { profile: Profile }) => {
 interface ProfileEditorProps {
   profile: Profile;
   avatars: number[];
+  avatarUrls: Record<number, string>;
   avatarsUnavailable: boolean;
 }
 
-const ProfileEditor = ({ profile, avatars, avatarsUnavailable }: ProfileEditorProps) => {
+const ProfileEditor = ({
+  profile,
+  avatars,
+  avatarUrls,
+  avatarsUnavailable,
+}: ProfileEditorProps) => {
   const updateProfile = useUpdateProfile();
   const cooldown = useRetryCooldown();
   const [selectedAvatar, setSelectedAvatar] = useState(() => avatarNumber(profile.avatar_id));
@@ -440,6 +447,7 @@ const ProfileEditor = ({ profile, avatars, avatarsUnavailable }: ProfileEditorPr
               setSuccess(undefined);
             }}
             avatars={avatars.length > 0 ? avatars : undefined}
+            avatarUrls={avatarUrls}
             disabled={avatarsUnavailable || updateProfile.isPending}
           />
         </div>
@@ -656,12 +664,29 @@ export const ProfilePage = () => {
 
   const profile = profileQuery.data;
   const avatars = avatarsQuery.data?.items.map((item) => avatarNumber(item.avatar_id)) ?? [];
+  const avatarUrls = (avatarsQuery.data?.items ?? []).reduce<Record<number, string>>(
+    (acc, item) => {
+      const url = avatarUrl(item.avatar_id);
+
+      if (url) {
+        acc[avatarNumber(item.avatar_id)] = url;
+      }
+
+      return acc;
+    },
+    {},
+  );
 
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Профиль</h1>
       <Card className={styles.head}>
-        <Avatar avatarId={avatarNumber(profile.avatar_id)} size="xl" label={profile.nickname} />
+        <Avatar
+          avatarId={avatarNumber(profile.avatar_id)}
+          src={avatarUrl(profile.avatar_id)}
+          size="xl"
+          label={profile.nickname}
+        />
         <div className={styles.headInfo}>
           <h2 className={styles.name}>{profile.nickname}</h2>
           <p className={styles.meta}>
@@ -682,6 +707,7 @@ export const ProfilePage = () => {
       <ProfileEditor
         profile={profile}
         avatars={avatars}
+        avatarUrls={avatarUrls}
         avatarsUnavailable={avatarsQuery.isError}
       />
       <PasswordCard />

@@ -23,6 +23,7 @@ import {
   Toolbar,
   type BadgeVariant,
 } from '@/shared/components';
+import { avatarUrl } from '@/shared/lib/avatarUrl';
 import styles from './FeedPage.module.css';
 
 type FeedItem = components['schemas']['FeedItem'];
@@ -111,6 +112,7 @@ const FeedCard = ({ item, own }: { item: FeedItem; own: boolean }) => {
         <Link className={styles.author} to={`/users/${item.author.user_id}`}>
           <Avatar
             avatarId={avatarNumber(item.author.avatar_id)}
+            src={avatarUrl(item.author.avatar_id)}
             size="sm"
             label={item.author.nickname}
           />
