@@ -9,7 +9,7 @@ info:
       (`HttpOnly; Secure; SameSite=Strict`).
     - Пагинация курсорная: `?limit=1..100&cursor=<opaque>`, в ответе `next_cursor` (`null` на последней странице).
     - Все ошибки возвращаются в едином конверте `Error`.
-    - Изменяющие операции принимают `Idempotency-Key`: повтор с тем же ключом возвращает результат первого запроса.
+    - Изменяющие операции принимают `Idempotency-Key`: после успешного ответа (2xx) повтор с тем же ключом возвращает сохранённый результат. Ошибки не сохраняются.
     - Ограничение частоты: `429 TOO_MANY_REQUESTS` с заголовком `Retry-After`.
 servers:
   - url: http://localhost:8080
@@ -365,6 +365,9 @@ paths:
       responses:
         "200":
           description: Профиль владельца
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -380,7 +383,10 @@ paths:
       description: |
         Передаются только изменяемые поля. Новый e-mail требует подтверждения кодом (F_Prof_4),
         до подтверждения сохраняется прежний адрес.
+        Изменение версионируется: `If-Match` с `ETag` последнего чтения обязателен, без него →
+        `428 PRECONDITION_REQUIRED`, устаревшая версия → `409 VERSION_CONFLICT` с актуальным `ETag`.
       parameters:
+        - $ref: "#/components/parameters/IfMatchRequired"
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
@@ -391,6 +397,9 @@ paths:
       responses:
         "200":
           description: Обновлённый профиль
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -408,6 +417,9 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "409":
           description: Конфликт с текущим состоянием
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -415,6 +427,8 @@ paths:
               examples:
                 EmailTaken:
                   $ref: "#/components/examples/EmailTaken"
+                VersionConflict:
+                  $ref: "#/components/examples/VersionConflict"
         "422":
           description: Ошибка валидации, `field` указывает на поле формы
           content:
@@ -426,6 +440,8 @@ paths:
                   $ref: "#/components/examples/NicknameInvalid"
                 AvatarInvalid:
                   $ref: "#/components/examples/AvatarInvalid"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
         "429":
           $ref: "#/components/responses/TooManyRequests"
     delete:
@@ -461,6 +477,54 @@ paths:
                   $ref: "#/components/examples/ConfirmRequired"
         "401":
           $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/profiles/me/email/confirm:
+    post:
+      tags: [profiles]
+      operationId: profilesMeEmailConfirm
+      summary: Подтвердить смену e-mail
+      description: |
+        Подтверждает новый e-mail одноразовым кодом. Код действует 10 минут.
+        Неверный, просроченный или использованный код → `422 INVALID_CODE`.
+        Если адрес успел занять другой пользователь → `409 EMAIL_TAKEN`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileEmailConfirmRequest"
+      responses:
+        "200":
+          description: E-mail изменён, профиль обновлён
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: E-mail уже занят
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                EmailTaken:
+                  $ref: "#/components/examples/EmailTaken"
+        "422":
+          description: Неверный код подтверждения
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                InvalidCode:
+                  $ref: "#/components/examples/InvalidCode"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
 
   /api/v1/profiles/me/password:
     put:
@@ -707,7 +771,9 @@ paths:
       description: |
         В черновике можно менять все поля, этим же запросом работает автосохранение (F_Goal_13).
         У активной цели `goal_text` менять нельзя → `409 GOAL_LOCKED` (F_Goal_6).
-        Устаревшая правка (версия из `If-Match` не совпала) → `409 VERSION_CONFLICT`.
+        Без `If-Match` можно править только черновик; для активной и завершённой цели заголовок
+        обязателен, иначе → `428 PRECONDITION_REQUIRED`.
+        Устаревшая правка (версия из `If-Match` не совпала) → `409 VERSION_CONFLICT` с актуальным `ETag`.
         Статус меняется только через `PATCH /goals/{goal_id}/status`.
       parameters:
         - $ref: "#/components/parameters/IfMatch"
@@ -736,6 +802,9 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           description: Конфликт с текущим состоянием
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -745,6 +814,8 @@ paths:
                   $ref: "#/components/examples/GoalLocked"
                 VersionConflict:
                   $ref: "#/components/examples/VersionConflict"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
         "422":
           description: Ошибка валидации, `field` указывает на поле формы
           content:
@@ -810,6 +881,9 @@ paths:
       responses:
         "200":
           description: Статус изменён
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
           content:
             application/json:
               schema:
@@ -997,6 +1071,8 @@ paths:
       description: |
         Одна реакция на пользователя (F_Feed_6). Другой тип заменяет реакцию, тот же тип — снимает её (F_Feed_7).
         На свою публикацию реагировать нельзя → `403 CANNOT_REACT_TO_OWN`.
+        Повтор без `Idempotency-Key` переключает реакцию, поэтому для безопасного повтора после
+        сетевой ошибки передавайте один и тот же ключ: сохранённый ответ вернётся без изменения реакции.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -1132,6 +1208,22 @@ paths:
                   $ref: "#/components/examples/InvalidRemindAfterDays"
 
   /api/v1/notifications/activity:
+    get:
+      tags: [notifications]
+      operationId: notificationsActivityList
+      summary: Состояние напоминаний по активным целям
+      description: |
+        Возвращает текущее состояние напоминаний для всех активных целей пользователя.
+        Используется для восстановления переключателей и интервалов после перезагрузки.
+      responses:
+        "200":
+          description: Список состояний напоминаний
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationActivityList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
     put:
       tags: [notifications]
       operationId: notificationsActivitySet
@@ -1252,7 +1344,10 @@ components:
       name: Idempotency-Key
       in: header
       required: false
-      description: Повтор с тем же ключом возвращает результат первого запроса и не создаёт вторую запись
+      description: |
+        Повтор с тем же ключом после успешного ответа (2xx) возвращает сохранённый результат и не
+        создаёт вторую запись. Тот же ключ с другим телом или `If-Match` → `409 IDEMPOTENCY_CONFLICT`.
+        Ошибки 4xx/5xx не сохраняются.
       schema:
         type: string
         minLength: 1
@@ -1261,7 +1356,23 @@ components:
       name: If-Match
       in: header
       required: false
-      description: ETag из ответа на чтение цели — признак версии. При несовпадении → `409 VERSION_CONFLICT`
+      description: |
+        ETag из последнего чтения цели — сильный валидатор версии (`"3"`, допускается `W/"3"`).
+        Для `PATCH /goals/{goal_id}` обязателен, если цель не в статусе `draft`: условная
+        обязательность проверяется сервером. Без заголовка у активной или завершённой цели →
+        `428 PRECONDITION_REQUIRED`, устаревшая версия → `409 VERSION_CONFLICT` с актуальным `ETag`.
+        `*` не поддерживается и трактуется как отсутствие заголовка.
+      schema:
+        type: string
+    IfMatchRequired:
+      name: If-Match
+      in: header
+      required: true
+      description: |
+        ETag из последнего чтения профиля — сильный валидатор версии (`"3"`, допускается `W/"3"`).
+        Для `PATCH /profiles/me` обязателен всегда: без заголовка → `428 PRECONDITION_REQUIRED`,
+        устаревшая версия → `409 VERSION_CONFLICT` с актуальным `ETag` в ответе.
+        `*` не поддерживается и трактуется как отсутствие заголовка.
       schema:
         type: string
     Limit:
@@ -1370,7 +1481,7 @@ components:
       summary: INVALID_CODE
       value:
         code: INVALID_CODE
-        message: "Код восстановления некорректный"
+        message: "Код подтверждения некорректный"
         field: code
         request_id: 7f3c2a1e-5b7d-4f0e-9a51-0c2d7e1b9f44
     WeakNewPassword:
@@ -1468,7 +1579,14 @@ components:
       summary: VERSION_CONFLICT
       value:
         code: VERSION_CONFLICT
-        message: "Цель изменена в другом месте, обновите страницу"
+        message: "Данные уже изменены, обновите страницу"
+        field: null
+        request_id: 7f3c2a1e-5b7d-4f0e-9a51-0c2d7e1b9f44
+    PreconditionRequired:
+      summary: PRECONDITION_REQUIRED
+      value:
+        code: PRECONDITION_REQUIRED
+        message: "Передайте If-Match с версией записи"
         field: null
         request_id: 7f3c2a1e-5b7d-4f0e-9a51-0c2d7e1b9f44
     InvalidStatus:
@@ -1643,6 +1761,15 @@ components:
             message: Новый код можно запросить не чаще одного раза в 5 минут
             field: null
             request_id: 7f3c2a1e-5b7d-4f0e-9a51-0c2d7e1b9f44
+    PreconditionRequired:
+      description: Не передан `If-Match` — для этой операции версия записи обязательна
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            PreconditionRequired:
+              $ref: "#/components/examples/PreconditionRequired"
     InternalError:
       description: Внутренняя ошибка, детали клиенту не раскрываются
       content:
@@ -1678,6 +1805,14 @@ components:
       type: string
       enum:
         # общие
+        - INVALID_REQUEST
+        - METHOD_NOT_ALLOWED
+        - UNSUPPORTED_MEDIA_TYPE
+        - NOT_ACCEPTABLE
+        - CONFLICT
+        - GONE
+        - VALIDATION_FAILED
+        - SERVICE_UNAVAILABLE
         - UNAUTHORIZED
         - FORBIDDEN
         - NOT_FOUND
@@ -1686,6 +1821,9 @@ components:
         - INTERNAL_ERROR
         - CONFIRM_REQUIRED
         - VERSION_CONFLICT
+        - PRECONDITION_REQUIRED
+        - INVALID_CURSOR
+        - IDEMPOTENCY_CONFLICT
         # identity
         - INVALID_EMAIL
         - WEAK_PASSWORD
@@ -1710,6 +1848,7 @@ components:
         - REFLECTION_LOCKED
         - FACT_REQUIRED
         - INVALID_SCORE
+        - INVALID_PLANNED_END_AT
         # feed
         - INVALID_SORT
         - INVALID_RESULT
@@ -1991,9 +2130,20 @@ components:
           maxLength: 30
           examples: [new_nick]
         avatar_id:
-          $ref: "#/components/schemas/AvatarId"
+          anyOf:
+            - $ref: "#/components/schemas/AvatarId"
+            - type: "null"
         email:
           $ref: "#/components/schemas/Email"
+
+    ProfileEmailConfirmRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          pattern: "^[0-9]{6}$"
+          examples: ["123456"]
 
     PasswordChangeRequest:
       type: object
@@ -2466,6 +2616,15 @@ components:
           examples: [false]
         remind_after_days:
           $ref: "#/components/schemas/RemindAfterDays"
+
+    NotificationActivityList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GoalReminder"
 
     EmailStatus:
       type: string
