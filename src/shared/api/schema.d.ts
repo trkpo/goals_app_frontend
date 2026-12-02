@@ -748,7 +748,7 @@ export interface components {
             email: components["schemas"]["Email"];
             /** @example false */
             email_visible_to_others: boolean;
-            avatar_id: components["schemas"]["AvatarId"];
+            avatar_id: components["schemas"]["AvatarId"] | null;
             registered_at: components["schemas"]["Timestamp"];
             stats: components["schemas"]["MyStats"];
         };
@@ -756,7 +756,7 @@ export interface components {
             user_id: components["schemas"]["UserId"];
             /** @example nick */
             nickname: string;
-            avatar_id: components["schemas"]["AvatarId"];
+            avatar_id: components["schemas"]["AvatarId"] | null;
             registered_at: components["schemas"]["Timestamp"];
             stats: components["schemas"]["PublicStats"];
         };
@@ -927,7 +927,7 @@ export interface components {
             user_id: components["schemas"]["UserId"];
             /** @example nick */
             nickname: string;
-            avatar_id: components["schemas"]["AvatarId"];
+            avatar_id: components["schemas"]["AvatarId"] | null;
         };
         FeedItem: {
             /** Format: uuid */

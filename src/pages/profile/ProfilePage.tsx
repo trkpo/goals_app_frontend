@@ -65,8 +65,8 @@ const formatTime = (totalSeconds: number) => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
-const avatarNumber = (avatarId: string) => {
-  const match = /(\d+)$/.exec(avatarId);
+const avatarNumber = (avatarId?: string | null) => {
+  const match = avatarId ? /(\d+)$/.exec(avatarId) : null;
   const value = match ? Number(match[1]) : 1;
   return Math.min(16, Math.max(1, value));
 };

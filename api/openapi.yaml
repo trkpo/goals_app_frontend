@@ -2098,7 +2098,9 @@ components:
           type: boolean
           examples: [false]
         avatar_id:
-          $ref: "#/components/schemas/AvatarId"
+          anyOf:
+            - $ref: "#/components/schemas/AvatarId"
+            - type: "null"
         registered_at:
           $ref: "#/components/schemas/Timestamp"
         stats:
@@ -2114,7 +2116,9 @@ components:
           type: string
           examples: [nick]
         avatar_id:
-          $ref: "#/components/schemas/AvatarId"
+          anyOf:
+            - $ref: "#/components/schemas/AvatarId"
+            - type: "null"
         registered_at:
           $ref: "#/components/schemas/Timestamp"
         stats:
@@ -2442,7 +2446,9 @@ components:
           type: string
           examples: [nick]
         avatar_id:
-          $ref: "#/components/schemas/AvatarId"
+          anyOf:
+            - $ref: "#/components/schemas/AvatarId"
+            - type: "null"
 
     FeedItem:
       type: object
