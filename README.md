@@ -33,6 +33,18 @@ npm run dev
 
 Vite проксирует `/api` на `http://localhost:8080`. При необходимости адрес меняется через `VITE_API_PROXY_TARGET`.
 
+Для локального backend:
+
+```bash
+cd ../goals_app_backend
+docker compose up -d db
+./gradlew bootRun
+```
+
+Проверка backend: `curl localhost:8080/actuator/health`.
+
+Seed-пользователи dev-профиля: `alice@example.com`, `bob@example.com`, `carol@example.com`; пароль — `Password1`.
+
 ### С локальными моками
 
 ```bash
