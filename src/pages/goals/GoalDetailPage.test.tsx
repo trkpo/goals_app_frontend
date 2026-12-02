@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sessionStore } from '@/features/auth/model/sessionStore';
+import { findMockGoal } from '@/shared/mocks/goalsDb';
 import { server } from '@/shared/mocks/server';
 import { GoalDetailPage } from './GoalDetailPage';
 
@@ -126,6 +127,20 @@ describe('GoalDetailPage', () => {
 
     expect(await screen.findByText('Итог опубликован в ленте')).toBeInTheDocument();
     expect(screen.getByText('Итог опубликован в ленте.')).toBeInTheDocument();
+  });
+
+  it('publishes a completed goal even when the goal response is cached', async () => {
+    const staleGoal = structuredClone(findMockGoal('11111111-1111-4111-8111-111111111103'));
+    server.use(http.get('*/api/v1/goals/:goalId', () => HttpResponse.json(staleGoal)));
+
+    const user = userEvent.setup();
+    renderDetail('11111111-1111-4111-8111-111111111103');
+
+    await user.click(await screen.findByRole('button', { name: 'Опубликовать в ленту' }));
+
+    expect(await screen.findByText('Итог опубликован в ленте')).toBeInTheDocument();
+    expect(screen.getByText('Итог опубликован в ленте.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Опубликовать в ленту' })).not.toBeInTheDocument();
   });
 
   it('deletes the goal after confirmation', async () => {
