@@ -21,6 +21,21 @@ export const useSetNotificationActivity = () => {
         throw toApiFailure(error);
       }
     },
+    onSuccess: (saved) => {
+      queryClient.setQueryData<{ items: GoalReminder[] }>(notificationsKeys.activity, (current) => {
+        if (!current) {
+          return { items: [saved] };
+        }
+
+        const exists = current.items.some((item) => item.goal_id === saved.goal_id);
+
+        return {
+          items: exists
+            ? current.items.map((item) => (item.goal_id === saved.goal_id ? saved : item))
+            : [...current.items, saved],
+        };
+      });
+    },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: notificationsKeys.list });
     },
