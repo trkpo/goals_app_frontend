@@ -8,6 +8,7 @@ interface AvatarPickerProps {
   value?: number;
   onChange: (avatarId: number) => void;
   avatars?: number[];
+  avatarUrls?: Record<number, string>;
   disabled?: boolean;
   label?: string;
   className?: string;
@@ -17,6 +18,7 @@ export const AvatarPicker = ({
   value,
   onChange,
   avatars = DEFAULT_AVATARS,
+  avatarUrls,
   disabled = false,
   label = 'Выбор аватара',
   className,
@@ -36,7 +38,12 @@ export const AvatarPicker = ({
         aria-pressed={value === avatarId}
         disabled={disabled}
       >
-        <Avatar avatarId={avatarId} className={styles.avatar} decorative />
+        <Avatar
+          avatarId={avatarId}
+          src={avatarUrls?.[avatarId]}
+          className={styles.avatar}
+          decorative
+        />
       </button>
     ))}
   </div>

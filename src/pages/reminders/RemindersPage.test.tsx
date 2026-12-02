@@ -102,10 +102,15 @@ describe('RemindersPage', () => {
     });
     expect(savedDays).toHaveValue(14);
 
-    const disabled = screen.getByRole('checkbox', {
+    const delivered = screen.getByRole('checkbox', {
+      name: 'Напоминание для Прочитать 12 книг за год',
+    });
+    expect(delivered).not.toBeChecked();
+
+    const defaultEnabled = screen.getByRole('checkbox', {
       name: 'Напоминание для Научиться готовить пасту',
     });
-    expect(disabled).not.toBeChecked();
+    expect(defaultEnabled).toBeChecked();
   });
 
   it('does not save an invalid reminder interval', async () => {

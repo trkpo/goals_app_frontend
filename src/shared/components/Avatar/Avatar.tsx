@@ -5,6 +5,7 @@ export type AvatarSize = 'sm' | 'md' | 'xl';
 
 interface AvatarProps {
   avatarId: number;
+  src?: string;
   size?: AvatarSize;
   label?: string;
   decorative?: boolean;
@@ -13,6 +14,7 @@ interface AvatarProps {
 
 export const Avatar = ({
   avatarId,
+  src,
   size = 'md',
   label,
   decorative = false,
@@ -31,6 +33,18 @@ export const Avatar = ({
       aria-hidden={decorative || undefined}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : (label ?? `Аватар ${normalizedId}`)}
-    />
+    >
+      {src ? (
+        <img
+          className={styles.image}
+          src={src}
+          alt=""
+          aria-hidden="true"
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      ) : null}
+    </span>
   );
 };
