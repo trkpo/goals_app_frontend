@@ -100,7 +100,7 @@ describe('RemindersPage', () => {
     const savedDays = await screen.findByRole('spinbutton', {
       name: 'Напомнить через дней для Прочитать 12 книг за год',
     });
-    expect(savedDays).toHaveValue(14);
+    expect(savedDays).toHaveValue(7);
 
     const delivered = screen.getByRole('checkbox', {
       name: 'Напоминание для Прочитать 12 книг за год',
@@ -111,6 +111,36 @@ describe('RemindersPage', () => {
       name: 'Напоминание для Научиться готовить пасту',
     });
     expect(defaultEnabled).toBeChecked();
+  });
+
+  it('re-enables a delivered reminder with the default interval', async () => {
+    let requested: unknown;
+    server.use(
+      http.put('*/api/v1/notifications/activity', async ({ request }) => {
+        requested = await request.json();
+        return HttpResponse.json({
+          goal_id: '11111111-1111-4111-8111-111111111104',
+          enabled: true,
+          remind_after_days: 7,
+        });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderReminders();
+
+    const toggle = await screen.findByRole('checkbox', {
+      name: 'Напоминание для Прочитать 12 книг за год',
+    });
+    await user.click(toggle);
+
+    await waitFor(() => {
+      expect(requested).toEqual({
+        goal_id: '11111111-1111-4111-8111-111111111104',
+        enabled: true,
+        remind_after_days: 7,
+      });
+    });
   });
 
   it('does not save an invalid reminder interval', async () => {
