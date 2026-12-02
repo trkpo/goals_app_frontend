@@ -3,6 +3,7 @@ import { findMockGoal } from './goalsDb';
 
 export type Notification = components['schemas']['Notification'];
 export type NotificationSettings = components['schemas']['NotificationSettings'];
+export type GoalReminder = components['schemas']['GoalReminder'];
 
 const DEFAULT_SETTINGS: NotificationSettings = {
   email_duplicate_enabled: false,
@@ -19,12 +20,32 @@ const MOCK_NOTIFICATIONS: Notification[] = [
   },
 ];
 
+const MOCK_ACTIVITIES: GoalReminder[] = [
+  {
+    goal_id: '11111111-1111-4111-8111-111111111101',
+    enabled: true,
+    remind_after_days: 7,
+  },
+  {
+    goal_id: '11111111-1111-4111-8111-111111111104',
+    enabled: false,
+    remind_after_days: 7,
+  },
+  {
+    goal_id: '11111111-1111-4111-8111-111111111108',
+    enabled: true,
+    remind_after_days: 7,
+  },
+];
+
 let settings: NotificationSettings = { ...DEFAULT_SETTINGS };
 let notifications: Notification[] = MOCK_NOTIFICATIONS.map((item) => ({ ...item }));
+let activities: GoalReminder[] = MOCK_ACTIVITIES.map((item) => ({ ...item }));
 
 export const resetMockNotifications = () => {
   settings = { ...DEFAULT_SETTINGS };
   notifications = MOCK_NOTIFICATIONS.map((item) => ({ ...item }));
+  activities = MOCK_ACTIVITIES.map((item) => ({ ...item }));
 };
 
 export const getMockNotificationSettings = () => settings;
@@ -36,6 +57,8 @@ export const updateMockNotificationSettings = (patch: Partial<NotificationSettin
 
 export const getMockNotifications = () => notifications;
 
+export const getMockActivities = () => activities;
+
 export const setMockGoalReminder = (goalId: string, enabled: boolean, remindAfterDays: number) => {
   if (!findMockGoal(goalId)) {
     return null;
@@ -43,5 +66,15 @@ export const setMockGoalReminder = (goalId: string, enabled: boolean, remindAfte
 
   // Backend stores reminder activity separately from the notification history:
   // enabling or disabling a reminder must not remove delivered notifications.
-  return { goal_id: goalId, enabled, remind_after_days: remindAfterDays };
+  const reminder: GoalReminder = {
+    goal_id: goalId,
+    enabled,
+    remind_after_days: remindAfterDays,
+  };
+  const exists = activities.some((item) => item.goal_id === goalId);
+  activities = exists
+    ? activities.map((item) => (item.goal_id === goalId ? reminder : item))
+    : [...activities, reminder];
+
+  return reminder;
 };

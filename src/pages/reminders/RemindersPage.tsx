@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useGoals, type GoalStatusFilter, type GoalsSort } from '@/features/goals/api/useGoals';
 import { useNotificationSettings } from '@/features/notifications/api/useNotificationSettings';
 import { useNotifications } from '@/features/notifications/api/useNotifications';
+import { useReminderActivities } from '@/features/notifications/api/useReminderActivities';
 import { useSetNotificationActivity } from '@/features/notifications/api/useSetNotificationActivity';
 import { useUpdateNotificationSettings } from '@/features/notifications/api/useUpdateNotificationSettings';
 import { toApiFailure } from '@/shared/api/errors';
@@ -89,6 +90,7 @@ const EMAIL_STATUS_LABELS: Record<string, string> = {
 export const RemindersPage = () => {
   const settingsQuery = useNotificationSettings();
   const notificationsQuery = useNotifications();
+  const activitiesQuery = useReminderActivities();
   const updateSettings = useUpdateNotificationSettings();
   const setActivity = useSetNotificationActivity();
   const goals = useGoals({ status: ACTIVE_FILTER, sort: DEFAULT_SORT });
@@ -102,12 +104,30 @@ export const RemindersPage = () => {
   );
 
   const notifications = notificationsQuery.data?.items ?? [];
+  const activities = activitiesQuery.data?.items ?? [];
   const hasEmailError = notifications.some((item) => item.email_status === 'failed');
   const goalTitles = new Map(activeGoals.map((goal) => [goal.goal_id, goal.title]));
   const defaultDays = settingsQuery.data?.default_remind_after_days ?? 7;
+  const activityByGoal = new Map(activities.map((item) => [item.goal_id, item]));
 
-  const reminderFor = (goal: GoalListItem) =>
-    overrides[goal.goal_id] ?? deriveReminder(goal, notifications, defaultDays);
+  const reminderFor = (goal: GoalListItem) => {
+    const override = overrides[goal.goal_id];
+
+    if (override) {
+      return override;
+    }
+
+    const activity = activityByGoal.get(goal.goal_id);
+
+    if (activity) {
+      return {
+        enabled: activity.enabled,
+        days: activity.remind_after_days ?? defaultDays,
+      };
+    }
+
+    return deriveReminder(goal, notifications, defaultDays);
+  };
 
   const saveReminder = async (goalId: string, next: ReminderState) => {
     setError(undefined);
@@ -160,7 +180,7 @@ export const RemindersPage = () => {
     }
   };
 
-  if (settingsQuery.isLoading || goals.isLoading) {
+  if (settingsQuery.isLoading || goals.isLoading || activitiesQuery.isLoading) {
     return <PageLoader />;
   }
 
@@ -179,6 +199,11 @@ export const RemindersPage = () => {
 
       <FormError message={error} />
       <FormError message={intervalError} />
+      {activitiesQuery.isError ? (
+        <Banner className={styles.banner} variant="warning">
+          Не удалось загрузить сохранённое состояние напоминаний. Показаны значения по умолчанию.
+        </Banner>
+      ) : null}
 
       <Card>
         <SettingsRow

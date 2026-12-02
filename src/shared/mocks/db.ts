@@ -42,6 +42,7 @@ interface MockAccount {
 const accounts = new Map<string, MockAccount>();
 let currentUser = MOCK_USER;
 let profile: MockProfile = MOCK_PROFILE;
+let profileVersion = 1;
 let recoveryEmail: string | null = null;
 let pendingProfileEmail: string | null = null;
 let refreshToken: string | null = MOCK_REFRESH_TOKEN;
@@ -117,6 +118,10 @@ export const verifyMockPassword = (email: string, password: string) => {
 };
 
 export const getMockProfile = () => profile;
+export const getMockProfileEtag = () => `"${profileVersion}"`;
+export const bumpMockProfileVersion = () => {
+  profileVersion += 1;
+};
 
 export const setMockPendingEmail = (email: string) => {
   pendingProfileEmail = email.trim();
@@ -138,6 +143,7 @@ export const confirmMockPendingEmail = () => {
   const account = accounts.get(normalizeEmail(previousEmail));
 
   profile = { ...profile, email: nextEmail };
+  profileVersion += 1;
   pendingProfileEmail = null;
 
   if (account) {
@@ -154,6 +160,7 @@ export const updateMockProfile = (
   patch: Partial<Pick<MockProfile, 'nickname' | 'avatar_id' | 'email'>>,
 ) => {
   profile = { ...profile, ...patch };
+  profileVersion += 1;
   return profile;
 };
 
@@ -239,6 +246,7 @@ export const resetMockDb = () => {
   resetMockNotifications();
   currentUser = MOCK_USER;
   profile = MOCK_PROFILE;
+  profileVersion = 1;
   recoveryEmail = null;
   pendingProfileEmail = null;
   refreshToken = MOCK_REFRESH_TOKEN;

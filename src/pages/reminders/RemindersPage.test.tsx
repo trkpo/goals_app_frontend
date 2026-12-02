@@ -113,6 +113,35 @@ describe('RemindersPage', () => {
     expect(defaultEnabled).toBeChecked();
   });
 
+  it('loads reminder state from the activity endpoint', async () => {
+    server.use(
+      http.get('*/api/v1/notifications/activity', () =>
+        HttpResponse.json({
+          items: [
+            {
+              goal_id: '11111111-1111-4111-8111-111111111101',
+              enabled: false,
+              remind_after_days: 30,
+            },
+          ],
+        }),
+      ),
+    );
+
+    renderReminders();
+
+    const days = await screen.findByRole('spinbutton', {
+      name: 'Напомнить через дней для Выучить испанский до уровня B1',
+    });
+    expect(days).toHaveValue(30);
+    expect(days).toBeDisabled();
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'Напоминание для Выучить испанский до уровня B1',
+      }),
+    ).not.toBeChecked();
+  });
+
   it('re-enables a delivered reminder with the default interval', async () => {
     let requested: unknown;
     server.use(

@@ -5,8 +5,8 @@ import { Avatar, Card, EmptyState, FormError, PageLoader, StatGrid } from '@/sha
 import { avatarUrl } from '@/shared/lib/avatarUrl';
 import styles from './PublicProfilePage.module.css';
 
-const avatarNumber = (avatarId: string) => {
-  const match = /(\d+)$/.exec(avatarId);
+const avatarNumber = (avatarId?: string | null) => {
+  const match = avatarId ? /(\d+)$/.exec(avatarId) : null;
   const value = match ? Number(match[1]) : 1;
   return Math.min(16, Math.max(1, value));
 };

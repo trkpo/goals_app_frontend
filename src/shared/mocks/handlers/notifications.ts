@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import {
+  getMockActivities,
   getMockNotificationSettings,
   getMockNotifications,
   setMockGoalReminder,
@@ -79,6 +80,23 @@ export const notificationHandlers = [
     }
 
     return HttpResponse.json(updateMockNotificationSettings(patch));
+  }),
+  http.get(`${API}/notifications/activity`, ({ request }) => {
+    const scenario = getMockScenario();
+
+    if (scenario === 'network-error') {
+      return HttpResponse.error();
+    }
+
+    if (scenario === 'server-error') {
+      return errorResponse(500, 'INTERNAL_ERROR', 'Что-то пошло не так, попробуйте позже');
+    }
+
+    if (!hasAccess(request)) {
+      return unauthorized();
+    }
+
+    return HttpResponse.json({ items: getMockActivities() });
   }),
   http.put(`${API}/notifications/activity`, async ({ request }) => {
     const scenario = getMockScenario();

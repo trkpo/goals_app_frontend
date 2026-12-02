@@ -25,4 +25,5 @@ export const notificationsKeys = {
   all: ['notifications'] as const,
   settings: ['notifications', 'settings'] as const,
   list: ['notifications', 'list'] as const,
+  activity: ['notifications', 'activity'] as const,
 };
