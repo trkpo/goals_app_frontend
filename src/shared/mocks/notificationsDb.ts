@@ -36,11 +36,7 @@ export const updateMockNotificationSettings = (patch: Partial<NotificationSettin
 
 export const getMockNotifications = () => notifications;
 
-export const setMockGoalReminder = (
-  goalId: string,
-  enabled: boolean,
-  remindAfterDays: number,
-) => {
+export const setMockGoalReminder = (goalId: string, enabled: boolean, remindAfterDays: number) => {
   if (!findMockGoal(goalId)) {
     return null;
   }
